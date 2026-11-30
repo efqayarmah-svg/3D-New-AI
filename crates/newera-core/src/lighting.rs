@@ -113,7 +113,9 @@ pub fn kelvin_rgb(kelvin: f64) -> [f64; 3] {
     linear.map(|c| c / lum)
 }
 
-fn kelvin_rgb8(kelvin: f64) -> [u8; 3] {
+/// The color of a lamp at `kelvin` as a source color, `[r, g, b]` in sRGB
+/// with the brightest channel at 255: what a color picker shows for it.
+pub fn kelvin_rgb8(kelvin: f64) -> [u8; 3] {
     let c = kelvin_rgb(kelvin);
     let max = c.iter().copied().fold(1e-6, f64::max);
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]

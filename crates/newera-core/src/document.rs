@@ -622,6 +622,12 @@ impl Document {
     pub fn is_modified(&self) -> bool {
         self.revision != self.saved_revision
     }
+
+    /// Counts the current state as not saved anywhere: a project brought
+    /// back from an autosave holds work its file does not have yet.
+    pub fn mark_unsaved(&mut self) {
+        self.saved_revision = self.revision.wrapping_sub(1);
+    }
 }
 
 /// Thread-safe handle shared by the UI thread and the async servers.
@@ -705,6 +711,19 @@ mod tests {
         doc.mark_saved("/tmp/x.newera");
         doc.add_variant(None, true);
         assert!(doc.is_modified());
+    }
+
+    /// A project brought back from an autosave counts as unsaved until it is
+    /// saved again.
+    #[test]
+    fn a_recovered_project_is_unsaved_until_saved() {
+        let mut doc = Document::default();
+        doc.load(Home::default());
+        assert!(!doc.is_modified());
+        doc.mark_unsaved();
+        assert!(doc.is_modified());
+        doc.mark_saved("/tmp/x.newera");
+        assert!(!doc.is_modified());
     }
 
     /// A room 400 × 400 with walls 280 tall and its ceiling at the storey

@@ -25,6 +25,7 @@ pub mod guard;
 mod home;
 mod ids;
 pub mod images;
+pub mod inventory;
 mod joins;
 mod layers;
 mod levels;

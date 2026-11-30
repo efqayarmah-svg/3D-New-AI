@@ -14,6 +14,45 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- "Lista de móveis…" (Ver menu): every piece of the storey on show, or of every storey with
+  their storey in a column, in a table that sorts by name, catalog id, width, depth, height,
+  elevation, angle, color, room, brand or price. A click picks the piece on the plan and a
+  piece picked on the plan lights its row up; a double click opens its dialog. "Exportar
+  CSV…" writes the table as the cut list writes its own (`;`, decimal comma, with a UTF-8
+  byte order mark and names a spreadsheet would run as formulas kept as text), from the
+  same rows `newera_core::inventory` gives the printed list. Picking a piece on another
+  storey brings that storey up, as its tab does.
+- Autosave and crash recovery on the desktop: unsaved work is copied to the app's own folder
+  every 5 minutes (Preferências › Salvamento automático: 1 to 30 minutes, or off), each
+  window to a file of its own that it holds locked while it runs; the copy goes once the
+  project is saved or the window closed. A copy whose window is gone is offered back at the
+  next launch — never one of a window still running, and not while a project opens —
+  and "Recuperar" brings it back unsaved, with its file and assets where they were; that
+  copy stays until the work it held is saved. The browser editor keeps mirroring every change, as it did.
+- Editar › Agrupar (Ctrl+G) and Desagrupar (Ctrl+Shift+G) group the pieces picked on the plan
+  and put a group's parts back, each one undo step — what MCP `arrange` already did.
+- Editar › Alinhar e distribuir: line two or more picked pieces up on their left, right, top
+  or bottom edges or their centers, and even out the gaps between three or more, horizontally
+  or vertically, the outer ones staying put. One undo step each. Grouping, aligning and
+  distributing (MCP `arrange` too) refuse pieces on different storeys.
+- "Materiais do modelo" in the furniture dialog of an imported model: its named materials,
+  each with the file's color or one set over it, an image over it (desktop) and how often
+  that image repeats, and "Restaurar" back to the file — what MCP `edit_model action=material`
+  sets, by the same names.
+- Arquivo › Imprimir… (Ctrl+P): paper (A4, A3, Letter), orientation, the plan fitted or at
+  1:50 or 1:100, and what goes in — the storey's plan, its furniture list as a table over as
+  many pages as it takes, and on the desktop the 3D view as on screen (the browser editor
+  prints the plan and the list). The PDF goes to the system's printing (`lp`/`lpr` through
+  CUPS on Linux and macOS, the shell's print verb on Windows) or, without one, opens in the
+  PDF viewer; "Salvar PDF…" keeps it. In the browser it opens in a new tab for the browser's
+  print, or is downloaded when the browser keeps the tab from opening. A Sweet Home 3D file's page setup comes up as it was saved.
+- PDFs (printing and Arquivo › Exportar planta) set their text in Ubuntu Light, the window's
+  own font, embedded as a Unicode font: Cyrillic names and headings and the ⅛ to ⅞ of
+  imperial lengths print as written instead of as "?", and the text can be searched and
+  copied. Bold text is the same font stroked.
+- The room dialog slopes the ceiling ("Teto inclinado": it follows the walls' profile, gables
+  and lean-tos, instead of staying flat), and a lamp's dialog sets the color of its light
+  beside its power; picking a color replaces the lamp's color temperature.
 - The editor speaks Russian: pick "Русский" in Ajuda › Idioma / Language, or let it follow a
   `ru_*` system locale (`NEWERA_LANG=ru`). Every label and the catalog are translated, and counts
   agree with their number as in Ukrainian: "1 стена", "3 стены", "5 стен".

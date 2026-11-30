@@ -538,3 +538,73 @@ fn preferences_night() {
         |app| app.preferences = true,
     );
 }
+
+/// A small house with a sofa, a table and a lamp in its living room.
+fn furnished(doc: &mut Document) {
+    house(doc, 700.0);
+    for (catalog, x, y) in [
+        ("sofa-3", 200.0, 120.0),
+        ("dining-table-4", 450.0, 300.0),
+        ("light-ceiling", 350.0, 250.0),
+    ] {
+        if let Some(item) = newera_catalog::find(catalog) {
+            let piece = item.instantiate(doc.new_furniture_id(), Point2::new(x, y));
+            doc.execute(Command::insert(piece)).unwrap();
+        }
+    }
+}
+
+/// The Lista de móveis window over a furnished house.
+#[test]
+#[ignore = "visual review; needs a GPU"]
+fn furniture_list() {
+    let mut doc = Document::default();
+    furnished(&mut doc);
+    render("furniture-list", SharedDocument::new(doc), |app| {
+        app.furniture_list = Some(crate::furniture_list::FurnitureListWindow::default());
+    });
+}
+
+/// The Imprimir page setup.
+#[test]
+#[ignore = "visual review; needs a GPU"]
+fn print_setup() {
+    let mut doc = Document::default();
+    furnished(&mut doc);
+    render(
+        "print-setup",
+        SharedDocument::new(doc),
+        NewEraApp::open_print,
+    );
+}
+
+/// The question a launch asks when the last run left an autosave behind.
+#[test]
+#[ignore = "visual review; needs a GPU"]
+fn recover_project() {
+    let mut doc = Document::default();
+    furnished(&mut doc);
+    let snapshot = crate::autosave::Snapshot::of(&doc);
+    render("recover-project", SharedDocument::default(), move |app| {
+        app.autosave.offer(snapshot);
+    });
+}
+
+/// A lamp's dialog, with the color of its light beside its power.
+#[test]
+#[ignore = "visual review; needs a GPU"]
+fn lamp_dialog() {
+    let mut doc = Document::default();
+    furnished(&mut doc);
+    let lamp = doc
+        .home()
+        .furniture
+        .iter()
+        .find(|f| f.light.is_some())
+        .map(|f| newera_core::ElementId::from(f.id));
+    render("lamp-dialog", SharedDocument::new(doc), move |app| {
+        if let Some(id) = lamp {
+            app.open_modify(&[id]);
+        }
+    });
+}

@@ -54,6 +54,8 @@ fn contents(app: &mut NewEraApp, ui: &mut egui::Ui) {
             unit(app, ui);
             furniture(app, ui);
             #[cfg(not(target_arch = "wasm32"))]
+            autosave(app, ui);
+            #[cfg(not(target_arch = "wasm32"))]
             reports(ui);
         });
     #[cfg(not(target_arch = "wasm32"))]
@@ -119,6 +121,25 @@ fn furniture(app: &mut NewEraApp, ui: &mut egui::Ui) {
             ui.radio_value(&mut app.settings.furniture_look, look, look.label());
         }
     });
+    ui.end_row();
+}
+
+/// How often unsaved work is copied aside, to be offered back after a
+/// crash; the browser mirrors every change and needs no choice.
+#[cfg(not(target_arch = "wasm32"))]
+fn autosave(app: &mut NewEraApp, ui: &mut egui::Ui) {
+    ui.label(crate::i18n::tr("Salvamento automático"));
+    egui::ComboBox::from_id_salt("preferences-autosave")
+        .selected_text(app.settings.autosave.label())
+        .show_ui(ui, |ui| {
+            for choice in crate::autosave::Interval::CHOICES {
+                ui.selectable_value(&mut app.settings.autosave, choice, choice.label());
+            }
+        })
+        .response
+        .on_hover_text(crate::i18n::tr(
+            "Guarda uma cópia do projeto com alterações não salvas; se o programa fechar sem salvar, ela é oferecida ao abrir de novo.",
+        ));
     ui.end_row();
 }
 
@@ -242,6 +263,24 @@ mod tests {
         h.run_steps(3);
         assert_eq!(h.state().settings.unit, LengthUnit::Millimeter);
         assert_eq!(h.state().settings.furniture_look, FurnitureLook::Symbols);
+    }
+
+    /// The autosave interval is picked in the window, off included.
+    #[test]
+    fn the_autosave_interval_changes_from_the_window() {
+        let mut h = app();
+        assert_eq!(h.state().settings.autosave, crate::autosave::Interval(5));
+        h.state_mut().preferences = true;
+        h.run_steps(6);
+        h.get_by(|node| {
+            node.role() == egui::accesskit::Role::ComboBox
+                && node.value().is_some_and(|v| v.contains("5 min"))
+        })
+        .click();
+        h.run_steps(3);
+        h.get_by_label("Desligado").click();
+        h.run_steps(3);
+        assert_eq!(h.state().settings.autosave, crate::autosave::Interval(0));
     }
 
     /// The language is global to the process and the other window tests read

@@ -3616,6 +3616,298 @@ fn translations(pt: &str) -> Option<[&'static str; 4]> {
             "Direction ({})",
             "Напрямок ({})",
         ],
+        "Alinhar à esquerda" => [
+            "Align left",
+            "Alinear a la izquierda",
+            "Aligner à gauche",
+            "Вирівняти ліворуч",
+        ],
+        "Centralizar na horizontal" => [
+            "Center horizontally",
+            "Centrar en horizontal",
+            "Centrer horizontalement",
+            "Центрувати по горизонталі",
+        ],
+        "Alinhar à direita" => [
+            "Align right",
+            "Alinear a la derecha",
+            "Aligner à droite",
+            "Вирівняти праворуч",
+        ],
+        "Alinhar em cima" => [
+            "Align top",
+            "Alinear arriba",
+            "Aligner en haut",
+            "Вирівняти по верху",
+        ],
+        "Centralizar na vertical" => [
+            "Center vertically",
+            "Centrar en vertical",
+            "Centrer verticalement",
+            "Центрувати по вертикалі",
+        ],
+        "Alinhar embaixo" => [
+            "Align bottom",
+            "Alinear abajo",
+            "Aligner en bas",
+            "Вирівняти по низу",
+        ],
+        "Agrupar" => ["Group", "Agrupar", "Grouper", "Згрупувати"],
+        "Desagrupar" => ["Ungroup", "Desagrupar", "Dissocier", "Розгрупувати"],
+        "Alinhar e distribuir" => [
+            "Align and distribute",
+            "Alinear y distribuir",
+            "Aligner et répartir",
+            "Вирівняти й розподілити",
+        ],
+        "Distribuir na horizontal" => [
+            "Distribute horizontally",
+            "Distribuir en horizontal",
+            "Répartir horizontalement",
+            "Розподілити по горизонталі",
+        ],
+        "Distribuir na vertical" => [
+            "Distribute vertically",
+            "Distribuir en vertical",
+            "Répartir verticalement",
+            "Розподілити по вертикалі",
+        ],
+        "Desligado" => ["Off", "Desactivado", "Désactivé", "Вимкнено"],
+        "Recuperar projeto" => [
+            "Recover project",
+            "Recuperar proyecto",
+            "Récupérer le projet",
+            "Відновити проєкт",
+        ],
+        "O programa foi fechado sem salvar este projeto. Uma cópia automática ficou guardada." => {
+            [
+                "The program closed without saving this project. An automatic copy was kept.",
+                "El programa se cerró sin guardar este proyecto. Se conservó una copia automática.",
+                "Le programme s'est fermé sans enregistrer ce projet. Une copie automatique a été conservée.",
+                "Програму закрито без збереження цього проєкту. Автоматичну копію збережено.",
+            ]
+        }
+        "Recuperar" => ["Recover", "Recuperar", "Récupérer", "Відновити"],
+        "Salvamento automático" => [
+            "Autosave",
+            "Guardado automático",
+            "Enregistrement automatique",
+            "Автозбереження",
+        ],
+        "Guarda uma cópia do projeto com alterações não salvas; se o programa fechar sem salvar, ela é oferecida ao abrir de novo." => {
+            [
+                "Keeps a copy of a project with unsaved changes; if the program closes without saving, it is offered back at the next launch.",
+                "Guarda una copia del proyecto con cambios sin guardar; si el programa se cierra sin guardar, se ofrece al abrirlo de nuevo.",
+                "Conserve une copie du projet aux modifications non enregistrées ; si le programme se ferme sans enregistrer, elle est proposée au prochain lancement.",
+                "Зберігає копію проєкту з незбереженими змінами; якщо програма закриється без збереження, її буде запропоновано під час наступного запуску.",
+            ]
+        }
+        "Pavimento" => ["Storey", "Planta", "Niveau", "Поверх"],
+        "Cômodo" => ["Room", "Habitación", "Pièce", "Кімната"],
+        "Lista de móveis" => [
+            "Furniture list",
+            "Lista de muebles",
+            "Liste des meubles",
+            "Список меблів",
+        ],
+        "Lista de móveis…" => [
+            "Furniture list…",
+            "Lista de muebles…",
+            "Liste des meubles…",
+            "Список меблів…",
+        ],
+        "Todos os pavimentos" => [
+            "All storeys",
+            "Todas las plantas",
+            "Tous les niveaux",
+            "Усі поверхи",
+        ],
+        "Exportar CSV…" => [
+            "Export CSV…",
+            "Exportar CSV…",
+            "Exporter en CSV…",
+            "Експорт CSV…",
+        ],
+        "Nenhum móvel neste pavimento: arraste peças do catálogo para a planta." => [
+            "No furniture on this storey: drag pieces from the catalog onto the plan.",
+            "No hay muebles en esta planta: arrastre piezas del catálogo al plano.",
+            "Aucun meuble à ce niveau : faites glisser des éléments du catalogue sur le plan.",
+            "На цьому поверсі немає меблів: перетягніть предмети з каталогу на план.",
+        ],
+        "Ordenar por esta coluna" => [
+            "Sort by this column",
+            "Ordenar por esta columna",
+            "Trier selon cette colonne",
+            "Сортувати за цим стовпцем",
+        ],
+        "Clique numa linha para selecionar a peça na planta; clique duas vezes para modificá-la." => {
+            [
+                "Click a row to select the piece on the plan; double-click to modify it.",
+                "Haga clic en una fila para seleccionar la pieza en el plano; doble clic para modificarla.",
+                "Cliquez sur une ligne pour sélectionner l'élément sur le plan ; double-cliquez pour le modifier.",
+                "Клацніть рядок, щоб вибрати предмет на плані; двічі клацніть, щоб змінити його.",
+            ]
+        }
+        "Imprimir…" => ["Print…", "Imprimir…", "Imprimer…", "Друк…"],
+        "Imprimir" => ["Print", "Imprimir", "Imprimer", "Друк"],
+        "Carta (Letter)" => ["Letter", "Carta (Letter)", "Lettre US (Letter)", "Letter"],
+        "Ajustada à folha" => [
+            "Fit to page",
+            "Ajustada a la hoja",
+            "Ajustée à la page",
+            "За розміром аркуша",
+        ],
+        "Papel" => ["Paper", "Papel", "Papier", "Папір"],
+        "Orientação" => ["Orientation", "Orientación", "Orientation", "Орієнтація"],
+        "Retrato" => ["Portrait", "Vertical", "Portrait", "Книжкова"],
+        "Paisagem" => ["Landscape", "Horizontal", "Paysage", "Альбомна"],
+        "Escala da planta" => [
+            "Plan scale",
+            "Escala del plano",
+            "Échelle du plan",
+            "Масштаб плану",
+        ],
+        "Incluir" => ["Include", "Incluir", "Inclure", "Включити"],
+        "Planta do pavimento" => [
+            "Storey plan",
+            "Plano de la planta",
+            "Plan du niveau",
+            "План поверху",
+        ],
+        "O PDF abre numa aba nova; imprima de lá." => [
+            "The PDF opens in a new tab; print it from there.",
+            "El PDF se abre en una pestaña nueva; imprímalo desde allí.",
+            "Le PDF s'ouvre dans un nouvel onglet ; imprimez-le depuis là.",
+            "PDF відкриється в новій вкладці; друкуйте звідти.",
+        ],
+        "O PDF vai para a impressora padrão do sistema; sem ela, abre no visualizador de PDF." => {
+            [
+                "The PDF goes to the system's default printer; without one, it opens in the PDF viewer.",
+                "El PDF va a la impresora predeterminada del sistema; sin ella, se abre en el visor de PDF.",
+                "Le PDF part vers l'imprimante par défaut du système ; sans elle, il s'ouvre dans la visionneuse de PDF.",
+                "PDF надсилається на типовий принтер системи; якщо його немає, відкривається в переглядачі PDF.",
+            ]
+        }
+        "Salvar PDF…" => [
+            "Save PDF…",
+            "Guardar PDF…",
+            "Enregistrer le PDF…",
+            "Зберегти PDF…",
+        ],
+        "Imprimindo" => ["Printing", "Imprimiendo", "Impression", "Друк"],
+        "Enviado para a impressora." => [
+            "Sent to the printer.",
+            "Enviado a la impresora.",
+            "Envoyé à l'imprimante.",
+            "Надіслано на принтер.",
+        ],
+        "nenhuma impressora nem visualizador de PDF encontrados" => [
+            "no printer or PDF viewer found",
+            "no se encontró ninguna impresora ni visor de PDF",
+            "aucune imprimante ni visionneuse de PDF trouvée",
+            "не знайдено ні принтера, ні переглядача PDF",
+        ],
+        "Quantas vezes a imagem se repete (2 desenha pela metade)" => [
+            "How many times the image repeats (2 draws it at half size)",
+            "Cuántas veces se repite la imagen (2 la dibuja a la mitad)",
+            "Combien de fois l'image se répète (2 la dessine à moitié taille)",
+            "Скільки разів повторюється зображення (2 малює його вдвічі меншим)",
+        ],
+        "Restaurar" => ["Reset", "Restablecer", "Rétablir", "Скинути"],
+        "Volta ao material do arquivo" => [
+            "Back to the file's own material",
+            "Vuelve al material del archivo",
+            "Revient au matériau du fichier",
+            "Повернути матеріал із файлу",
+        ],
+        "Teto inclinado" => [
+            "Sloped ceiling",
+            "Techo inclinado",
+            "Plafond incliné",
+            "Похила стеля",
+        ],
+        "O teto acompanha o perfil das paredes (empenas, meia-água) em vez de ficar plano na altura do pavimento" => {
+            [
+                "The ceiling follows the walls' profile (gables, lean-to) instead of staying flat at the storey height",
+                "El techo sigue el perfil de las paredes (hastiales, a un agua) en lugar de quedar plano a la altura de la planta",
+                "Le plafond suit le profil des murs (pignons, appentis) au lieu de rester plat à la hauteur du niveau",
+                "Стеля повторює профіль стін (фронтони, односхилий дах), а не лишається пласкою на висоті поверху",
+            ]
+        }
+        "Cor da luz" => [
+            "Light color",
+            "Color de la luz",
+            "Couleur de la lumière",
+            "Колір світла",
+        ],
+        "Materiais do modelo" => [
+            "Model materials",
+            "Materiales del modelo",
+            "Matériaux du modèle",
+            "Матеріали моделі",
+        ],
+        "Lendo o modelo…" => [
+            "Reading the model…",
+            "Leyendo el modelo…",
+            "Lecture du modèle…",
+            "Читання моделі…",
+        ],
+        "O modelo não tem materiais com nome." => [
+            "The model has no named materials.",
+            "El modelo no tiene materiales con nombre.",
+            "Le modèle n'a pas de matériaux nommés.",
+            "Модель не має іменованих матеріалів.",
+        ],
+        "A cada {} min" => [
+            "Every {} min",
+            "Cada {} min",
+            "Toutes les {} min",
+            "Кожні {} хв",
+        ],
+        "Salvo automaticamente há {} min." => [
+            "Saved automatically {} min ago.",
+            "Guardado automáticamente hace {} min.",
+            "Enregistré automatiquement il y a {} min.",
+            "Автоматично збережено {} хв тому.",
+        ],
+        "Lista de móveis salva em {}" => [
+            "Furniture list saved to {}",
+            "Lista de muebles guardada en {}",
+            "Liste des meubles enregistrée dans {}",
+            "Список меблів збережено в {}",
+        ],
+        "Sem impressora pelo sistema: o PDF foi entregue ao visualizador de PDF; se ele não abrir, abra o arquivo {}" => {
+            [
+                "No system printer: the PDF was handed to the PDF viewer; if it does not open, open the file {}",
+                "Sin impresora del sistema: el PDF se entregó al visor de PDF; si no se abre, abra el archivo {}",
+                "Pas d'imprimante système : le PDF a été confié à la visionneuse de PDF ; s'il ne s'ouvre pas, ouvrez le fichier {}",
+                "Немає системного принтера: PDF передано переглядачу PDF; якщо він не відкриється, відкрийте файл {}",
+            ]
+        }
+        "⚠ Falha ao imprimir: {}" => [
+            "⚠ Printing failed: {}",
+            "⚠ Error al imprimir: {}",
+            "⚠ Échec de l'impression : {}",
+            "⚠ Не вдалося надрукувати: {}",
+        ],
+        "Agrupar · Desagrupar" => [
+            "Group · Ungroup",
+            "Agrupar · Desagrupar",
+            "Grouper · Dissocier",
+            "Згрупувати · Розгрупувати",
+        ],
+        "O navegador não abriu a aba nova: o PDF foi baixado; imprima de lá." => [
+            "The browser did not open the new tab: the PDF was downloaded; print it from there.",
+            "El navegador no abrió la pestaña nueva: el PDF se descargó; imprímalo desde allí.",
+            "Le navigateur n'a pas ouvert le nouvel onglet : le PDF a été téléchargé ; imprimez-le depuis là.",
+            "Браузер не відкрив нову вкладку: PDF завантажено; друкуйте звідти.",
+        ],
+        "⚠ Outra tarefa estava em andamento: o PDF não foi salvo. Tente de novo." => [
+            "⚠ Another task was running: the PDF was not saved. Try again.",
+            "⚠ Había otra tarea en curso: el PDF no se guardó. Inténtelo de nuevo.",
+            "⚠ Une autre tâche était en cours : le PDF n'a pas été enregistré. Réessayez.",
+            "⚠ Виконувалося інше завдання: PDF не збережено. Спробуйте ще раз.",
+        ],
         _ => return None,
     })
 }

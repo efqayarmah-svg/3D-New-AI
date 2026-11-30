@@ -140,6 +140,11 @@ The core of what makes the editor useful: placing real objects with real dimensi
       `make web-editor`, served at `/editor/`; `scripts/web-editor-e2e.mjs` draws a wall
       in headless Chrome. Opens `.sh3d` files and bundles with their models and textures in memory; desktop-only
       for now: importing loose model/image files and video
+- [x] Sweet Home 3D editor parity: furniture list (sortable, synced with the plan's
+      selection, CSV), Print… (page setup, plan + furniture table + 3D view, sent to
+      the system's printing), desktop autosave with crash recovery, group/ungroup and
+      align/distribute in the Edit menu, per-material colors and images of imported
+      models, sloped ceilings and light color in the dialogs
 - [x] Auth for exposing the server on a network: `--token`/`NEWERA_TOKEN` required beyond
       loopback (Bearer header or `?token=`), MCP host checks relaxed only then
 - [x] Live updates: `GET /api/events` (SSE revision events)

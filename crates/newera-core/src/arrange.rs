@@ -236,10 +236,6 @@ pub fn array(
     Ok(out)
 }
 
-/// Groups pieces into one box that moves, turns and hides as a unit.
-///
-/// # Errors
-/// Fewer than two pieces, or ids that are not top-level furniture.
 /// Which edge of a piece an alignment holds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Edge {
@@ -267,6 +263,7 @@ pub fn align(
     edge: Edge,
     value: f64,
 ) -> CoreResult<Vec<ElementId>> {
+    one_storey(doc, &pieces_of(doc, ids)?)?;
     let mut commands = Vec::new();
     let mut moved = Vec::new();
     for id in ids {
@@ -319,6 +316,7 @@ pub fn distribute(
     axis: crate::measure::Axis,
     gap: f64,
 ) -> CoreResult<Vec<ElementId>> {
+    one_storey(doc, &pieces_of(doc, ids)?)?;
     let mut cursor: Option<f64> = None;
     let mut commands = Vec::new();
     let mut moved = Vec::new();
@@ -353,6 +351,130 @@ pub fn distribute(
     Ok(moved)
 }
 
+/// The extent of a piece along `axis`: its low and high edges on the plan.
+fn extent(piece: &Furniture, axis: crate::measure::Axis) -> (f64, f64) {
+    let (min, max) = crate::measure::plan_bounds(piece);
+    match axis {
+        crate::measure::Axis::X => (min.x, max.x),
+        crate::measure::Axis::Y => (min.y, max.y),
+    }
+}
+
+/// The pieces `ids` names, in that order.
+fn pieces_of(doc: &Document, ids: &[FurnitureId]) -> CoreResult<Vec<Furniture>> {
+    ids.iter()
+        .map(|id| {
+            doc.home()
+                .piece(*id)
+                .cloned()
+                .ok_or(CoreError::NotFound((*id).into()))
+        })
+        .collect()
+}
+
+/// Refuses pieces that stand on different storeys: lining them up or
+/// grouping them would move one onto another storey's plan.
+fn one_storey<'a>(
+    doc: &Document,
+    pieces: impl IntoIterator<Item = &'a Furniture>,
+) -> CoreResult<()> {
+    let home = doc.home();
+    let mut levels = pieces
+        .into_iter()
+        .map(|p| (p.id, home.resolve_level(p.level)));
+    let Some((_, first)) = levels.next() else {
+        return Ok(());
+    };
+    match levels.find(|(_, level)| *level != first) {
+        Some((id, _)) => Err(CoreError::InvalidGeometry(format!(
+            "{id} is on another storey than the other pieces"
+        ))),
+        None => Ok(()),
+    }
+}
+
+/// Lines pieces up with one another, the way a drawing program does: on the
+/// lowest low edge, the highest high edge, or the middle of the box they
+/// make together. What [`align`] does at a value worked out from the
+/// selection itself.
+///
+/// # Errors
+/// Fewer than two pieces, or an id that is not a piece on this storey.
+pub fn align_together(
+    doc: &mut Document,
+    ids: &[FurnitureId],
+    axis: crate::measure::Axis,
+    edge: Edge,
+) -> CoreResult<Vec<ElementId>> {
+    let pieces = pieces_of(doc, ids)?;
+    if pieces.len() < 2 {
+        return Err(CoreError::InvalidGeometry(
+            "aligning needs at least two pieces".into(),
+        ));
+    }
+    let (lo, hi) = pieces
+        .iter()
+        .map(|p| extent(p, axis))
+        .fold((f64::MAX, f64::MIN), |(lo, hi), (a, b)| {
+            (lo.min(a), hi.max(b))
+        });
+    let value = match edge {
+        Edge::Low => lo,
+        Edge::Middle => f64::midpoint(lo, hi),
+        Edge::High => hi,
+    };
+    align(doc, ids, axis, edge, value)
+}
+
+/// Spaces pieces evenly along `axis`. Pieces are taken in the order of their
+/// centers, so the order of the selection does not matter; the first keeps
+/// its low edge and the last its high edge, and the gaps between neighbours
+/// come out equal. Where the pieces are longer together than that span the
+/// gaps come out negative and they overlap evenly — the two end pieces still
+/// stay where they are.
+///
+/// # Errors
+/// Fewer than three pieces, or an id that is not a piece on this storey.
+pub fn distribute_evenly(
+    doc: &mut Document,
+    ids: &[FurnitureId],
+    axis: crate::measure::Axis,
+) -> CoreResult<Vec<ElementId>> {
+    let mut pieces = pieces_of(doc, ids)?;
+    if pieces.len() < 3 {
+        return Err(CoreError::InvalidGeometry(
+            "distributing needs at least three pieces".into(),
+        ));
+    }
+    let center = |p: &Furniture| {
+        let (lo, hi) = extent(p, axis);
+        f64::midpoint(lo, hi)
+    };
+    // Pieces centered alike go by id: the order never comes from the
+    // selection.
+    pieces.sort_by(|a, b| center(a).total_cmp(&center(b)).then(a.id.cmp(&b.id)));
+    // The same two pieces anchor the run and end it: the first's low edge,
+    // the last's high one.
+    let first = extent(&pieces[0], axis).0;
+    let last = extent(&pieces[pieces.len() - 1], axis).1;
+    let sizes: f64 = pieces
+        .iter()
+        .map(|p| {
+            let (lo, hi) = extent(p, axis);
+            hi - lo
+        })
+        .sum();
+    #[allow(clippy::cast_precision_loss)]
+    let gap = (last - first - sizes) / (pieces.len() - 1) as f64;
+    let ordered: Vec<FurnitureId> = pieces.iter().map(|p| p.id).collect();
+    distribute(doc, &ordered, axis, gap)
+}
+
+/// Groups pieces into one box that moves, turns and hides as a unit.
+///
+/// # Errors
+/// Fewer than two pieces, ids that are not top-level furniture, or pieces on
+/// different storeys.
 pub fn group(doc: &mut Document, ids: &[ElementId], name: &str) -> CoreResult<FurnitureId> {
     let pieces: Vec<Furniture> = ids
         .iter()
@@ -372,6 +494,7 @@ pub fn group(doc: &mut Document, ids: &[ElementId], name: &str) -> CoreResult<Fu
             "a group needs at least two pieces".into(),
         ));
     }
+    one_storey(doc, &pieces)?;
     // The group faces the way its largest piece does — a wardrobe turned to
     // face -x makes a group turned so, not one at 0° that reads as turned
     // against what it holds — and its box is measured in that frame.
@@ -666,5 +789,146 @@ mod tests {
 
     fn group_err(doc: &mut Document, id: ElementId) -> bool {
         group(doc, &[id], "").is_err()
+    }
+
+    /// Three boxes of different widths at `x` = 0, 100 and 400 (centers),
+    /// at different depths on the plan.
+    fn three_boxes() -> (Document, Vec<FurnitureId>) {
+        let mut doc = Document::default();
+        let mut ids = Vec::new();
+        for (x, y, width) in [(400.0, 30.0, 60.0), (0.0, 0.0, 40.0), (100.0, 80.0, 20.0)] {
+            let piece = Furniture {
+                id: doc.new_furniture_id(),
+                catalog: "box".into(),
+                position: Point2::new(x, y),
+                width,
+                depth: 20.0,
+                height: 10.0,
+                ..Furniture::default()
+            };
+            ids.push(piece.id);
+            doc.execute(Command::insert(piece)).unwrap();
+        }
+        (doc, ids)
+    }
+
+    /// Aligning on an edge takes the selection's own extreme, in one undo
+    /// step.
+    #[test]
+    fn aligns_pieces_with_one_another() {
+        let (mut doc, ids) = three_boxes();
+        align_together(&mut doc, &ids, crate::measure::Axis::X, Edge::Low).unwrap();
+        for id in &ids {
+            let piece = doc.home().piece(*id).unwrap();
+            assert!((piece.position.x - piece.width / 2.0 + 20.0).abs() < 1e-9);
+        }
+        doc.undo().unwrap();
+        assert!((doc.home().piece(ids[0]).unwrap().position.x - 400.0).abs() < 1e-9);
+        align_together(&mut doc, &ids, crate::measure::Axis::Y, Edge::Middle).unwrap();
+        for id in &ids {
+            assert!((doc.home().piece(*id).unwrap().position.y - 40.0).abs() < 1e-9);
+        }
+        assert!(align_together(&mut doc, &ids[..1], crate::measure::Axis::X, Edge::High).is_err());
+    }
+
+    /// Distributing keeps the outer pieces and evens out the gaps, whatever
+    /// order they were picked in.
+    #[test]
+    fn distributes_pieces_evenly() {
+        let (mut doc, ids) = three_boxes();
+        distribute_evenly(&mut doc, &ids, crate::measure::Axis::X).unwrap();
+        let x = |i: usize| doc.home().piece(ids[i]).unwrap().position.x;
+        // From -20 to 430: 450 cm, 120 of pieces, two gaps of 165.
+        assert!((x(1) - 0.0).abs() < 1e-9, "first stays");
+        assert!((x(0) - 400.0).abs() < 1e-9, "last stays");
+        assert!((x(2) - (20.0 + 165.0 + 10.0)).abs() < 1e-9, "{}", x(2));
+        assert!(distribute_evenly(&mut doc, &ids[..2], crate::measure::Axis::X).is_err());
+    }
+
+    /// Overlapping pieces keep both end pieces where they are: the first and
+    /// last by center, not by whichever edge reaches furthest.
+    #[test]
+    fn distributing_overlapping_pieces_keeps_the_end_pieces() {
+        let mut doc = Document::default();
+        let mut ids = Vec::new();
+        // Extents [0,10], [20,120] and [50,60]: centers 5, 70 and 55.
+        for (x, width) in [(5.0, 10.0), (70.0, 100.0), (55.0, 10.0)] {
+            let piece = Furniture {
+                id: doc.new_furniture_id(),
+                catalog: "box".into(),
+                position: Point2::new(x, 0.0),
+                width,
+                depth: 20.0,
+                height: 10.0,
+                ..Furniture::default()
+            };
+            ids.push(piece.id);
+            doc.execute(Command::insert(piece)).unwrap();
+        }
+        distribute_evenly(&mut doc, &ids, crate::measure::Axis::X).unwrap();
+        let x = |i: usize| doc.home().piece(ids[i]).unwrap().position.x;
+        assert!((x(0) - 5.0).abs() < 1e-9, "first by center stays");
+        assert!((x(1) - 70.0).abs() < 1e-9, "last by center stays");
+        // 0..120 holds 120 of pieces: no gap, the small one between them.
+        assert!((x(2) - 15.0).abs() < 1e-9, "{}", x(2));
+    }
+
+    /// Pieces sharing a center come out the same whichever order they were
+    /// picked in.
+    #[test]
+    fn distributing_ignores_the_order_of_pieces_centered_alike() {
+        let run = |order: [usize; 3]| {
+            let mut doc = Document::default();
+            let mut ids = Vec::new();
+            for (x, width) in [(0.0, 20.0), (0.0, 40.0), (100.0, 20.0)] {
+                let piece = Furniture {
+                    id: doc.new_furniture_id(),
+                    catalog: "box".into(),
+                    position: Point2::new(x, 0.0),
+                    width,
+                    depth: 20.0,
+                    height: 10.0,
+                    ..Furniture::default()
+                };
+                ids.push(piece.id);
+                doc.execute(Command::insert(piece)).unwrap();
+            }
+            let picked: Vec<FurnitureId> = order.iter().map(|&i| ids[i]).collect();
+            distribute_evenly(&mut doc, &picked, crate::measure::Axis::X).unwrap();
+            ids.iter()
+                .map(|id| doc.home().piece(*id).unwrap().position.x)
+                .collect::<Vec<f64>>()
+        };
+        assert_eq!(run([0, 1, 2]), run([1, 0, 2]));
+        assert_eq!(run([0, 1, 2]), run([2, 1, 0]));
+    }
+
+    /// Pieces on two storeys are not lined up or grouped together: that
+    /// would carry one of them onto the other storey's plan.
+    #[test]
+    fn pieces_on_two_storeys_are_refused() {
+        let (mut doc, ids) = three_boxes();
+        let ground = doc.new_level_id();
+        let upper = doc.new_level_id();
+        for (id, elevation) in [(ground, 0.0), (upper, 280.0)] {
+            doc.execute(Command::insert(crate::Level {
+                id,
+                name: format!("Piso {elevation}"),
+                elevation,
+                ..crate::Level::default()
+            }))
+            .unwrap();
+        }
+        let mut piece = doc.home().piece(ids[2]).unwrap().clone();
+        piece.level = Some(upper);
+        doc.execute(Command::update(piece)).unwrap();
+        let before = doc.revision();
+        assert!(align_together(&mut doc, &ids, crate::measure::Axis::X, Edge::Low).is_err());
+        assert!(distribute_evenly(&mut doc, &ids, crate::measure::Axis::X).is_err());
+        let all: Vec<ElementId> = ids.iter().map(|id| ElementId::from(*id)).collect();
+        assert!(group(&mut doc, &all, "").is_err());
+        assert_eq!(doc.revision(), before, "nothing moved");
+        // The two on the ground floor still go together.
+        assert!(group(&mut doc, &all[..2], "").is_ok());
     }
 }

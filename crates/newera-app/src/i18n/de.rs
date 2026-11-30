@@ -985,6 +985,90 @@ pub(super) fn translation(pt: &str) -> Option<&'static str> {
             "In den Besuchermodus wechseln, um die Kamera zu speichern"
         }
         "Direção ({})" => "Richtung ({})",
+        "Alinhar à esquerda" => "Links ausrichten",
+        "Centralizar na horizontal" => "Horizontal zentrieren",
+        "Alinhar à direita" => "Rechts ausrichten",
+        "Alinhar em cima" => "Oben ausrichten",
+        "Centralizar na vertical" => "Vertikal zentrieren",
+        "Alinhar embaixo" => "Unten ausrichten",
+        "Agrupar" => "Gruppieren",
+        "Desagrupar" => "Gruppierung aufheben",
+        "Alinhar e distribuir" => "Ausrichten und verteilen",
+        "Distribuir na horizontal" => "Horizontal verteilen",
+        "Distribuir na vertical" => "Vertikal verteilen",
+        "Desligado" => "Aus",
+        "Recuperar projeto" => "Projekt wiederherstellen",
+        "O programa foi fechado sem salvar este projeto. Uma cópia automática ficou guardada." => {
+            "Das Programm wurde beendet, ohne dieses Projekt zu speichern. Eine automatische Kopie wurde aufbewahrt."
+        }
+        "Recuperar" => "Wiederherstellen",
+        "Salvamento automático" => "Automatisch speichern",
+        "Guarda uma cópia do projeto com alterações não salvas; se o programa fechar sem salvar, ela é oferecida ao abrir de novo." => {
+            "Bewahrt eine Kopie eines Projekts mit ungespeicherten Änderungen auf; wird das Programm ohne Speichern beendet, wird sie beim nächsten Start angeboten."
+        }
+        "Pavimento" => "Geschoss",
+        "Cômodo" => "Raum",
+        "Lista de móveis" => "Möbelliste",
+        "Lista de móveis…" => "Möbelliste…",
+        "Todos os pavimentos" => "Alle Geschosse",
+        "Exportar CSV…" => "CSV exportieren…",
+        "Nenhum móvel neste pavimento: arraste peças do catálogo para a planta." => {
+            "Keine Möbel in diesem Geschoss: Elemente aus dem Katalog auf den Grundriss ziehen."
+        }
+        "Ordenar por esta coluna" => "Nach dieser Spalte sortieren",
+        "Clique numa linha para selecionar a peça na planta; clique duas vezes para modificá-la." => {
+            "Eine Zeile anklicken, um das Element im Grundriss auszuwählen; doppelklicken, um es zu ändern."
+        }
+        "Imprimir…" => "Drucken…",
+        "Imprimir" => "Drucken",
+        "Carta (Letter)" => "Letter",
+        "Ajustada à folha" => "An Seite anpassen",
+        "Papel" => "Papier",
+        "Orientação" => "Ausrichtung",
+        "Retrato" => "Hochformat",
+        "Paisagem" => "Querformat",
+        "Escala da planta" => "Grundrissmaßstab",
+        "Incluir" => "Einschließen",
+        "Planta do pavimento" => "Grundriss des Geschosses",
+        "O PDF abre numa aba nova; imprima de lá." => {
+            "Das PDF öffnet sich in einem neuen Tab; von dort drucken."
+        }
+        "O PDF vai para a impressora padrão do sistema; sem ela, abre no visualizador de PDF." => {
+            "Das PDF geht an den Standarddrucker des Systems; ohne ihn öffnet es sich im PDF-Betrachter."
+        }
+        "Salvar PDF…" => "PDF speichern…",
+        "Imprimindo" => "Druckvorgang läuft …",
+        "Enviado para a impressora." => "An den Drucker gesendet.",
+        "nenhuma impressora nem visualizador de PDF encontrados" => {
+            "weder Drucker noch PDF-Betrachter gefunden"
+        }
+        "Quantas vezes a imagem se repete (2 desenha pela metade)" => {
+            "Wie oft sich das Bild wiederholt (2 zeichnet es halb so groß)"
+        }
+        "Restaurar" => "Zurücksetzen",
+        "Volta ao material do arquivo" => "Zurück zum Material der Datei",
+        "Teto inclinado" => "Schräge Decke",
+        "O teto acompanha o perfil das paredes (empenas, meia-água) em vez de ficar plano na altura do pavimento" => {
+            "Die Decke folgt dem Profil der Wände (Giebel, Pultdach), statt flach auf Geschosshöhe zu bleiben"
+        }
+        "Cor da luz" => "Lichtfarbe",
+        "Materiais do modelo" => "Materialien des Modells",
+        "Lendo o modelo…" => "Modell wird gelesen …",
+        "O modelo não tem materiais com nome." => "Das Modell hat keine benannten Materialien.",
+        "A cada {} min" => "Alle {} Min.",
+        "Salvo automaticamente há {} min." => "Vor {} Min. automatisch gespeichert.",
+        "Lista de móveis salva em {}" => "Möbelliste gespeichert unter {}",
+        "Sem impressora pelo sistema: o PDF foi entregue ao visualizador de PDF; se ele não abrir, abra o arquivo {}" => {
+            "Kein Systemdrucker: Das PDF wurde an den PDF-Betrachter übergeben; öffnet es sich nicht, die Datei {} öffnen"
+        }
+        "⚠ Falha ao imprimir: {}" => "⚠ Drucken fehlgeschlagen: {}",
+        "Agrupar · Desagrupar" => "Gruppieren · Gruppierung aufheben",
+        "O navegador não abriu a aba nova: o PDF foi baixado; imprima de lá." => {
+            "Der Browser hat den neuen Tab nicht geöffnet: Das PDF wurde heruntergeladen; von dort drucken."
+        }
+        "⚠ Outra tarefa estava em andamento: o PDF não foi salvo. Tente de novo." => {
+            "⚠ Eine andere Aufgabe lief: Das PDF wurde nicht gespeichert. Bitte erneut versuchen."
+        }
         _ => return None,
     })
 }

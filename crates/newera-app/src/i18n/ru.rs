@@ -987,6 +987,90 @@ pub(super) fn translation(pt: &str) -> Option<&'static str> {
         "Subir {} cm" => "Вверх на {} см",
         "Térreo único (0.00 m)" => "Один этаж (0.00 м)",
         "cooktop" => "варочная панель",
+        "Alinhar à esquerda" => "Выровнять по левому краю",
+        "Centralizar na horizontal" => "Центрировать по горизонтали",
+        "Alinhar à direita" => "Выровнять по правому краю",
+        "Alinhar em cima" => "Выровнять по верхнему краю",
+        "Centralizar na vertical" => "Центрировать по вертикали",
+        "Alinhar embaixo" => "Выровнять по нижнему краю",
+        "Agrupar" => "Сгруппировать",
+        "Desagrupar" => "Разгруппировать",
+        "Alinhar e distribuir" => "Выровнять и распределить",
+        "Distribuir na horizontal" => "Распределить по горизонтали",
+        "Distribuir na vertical" => "Распределить по вертикали",
+        "Desligado" => "Выключено",
+        "Recuperar projeto" => "Восстановить проект",
+        "O programa foi fechado sem salvar este projeto. Uma cópia automática ficou guardada." => {
+            "Программа закрылась, не сохранив этот проект. Автоматическая копия сохранена."
+        }
+        "Recuperar" => "Восстановить",
+        "Salvamento automático" => "Автосохранение",
+        "Guarda uma cópia do projeto com alterações não salvas; se o programa fechar sem salvar, ela é oferecida ao abrir de novo." => {
+            "Хранит копию проекта с несохранёнными изменениями; если программа закроется без сохранения, её предложат при следующем запуске."
+        }
+        "Pavimento" => "Этаж",
+        "Cômodo" => "Помещение",
+        "Lista de móveis" => "Список мебели",
+        "Lista de móveis…" => "Список мебели…",
+        "Todos os pavimentos" => "Все этажи",
+        "Exportar CSV…" => "Экспорт CSV…",
+        "Nenhum móvel neste pavimento: arraste peças do catálogo para a planta." => {
+            "На этом этаже нет мебели: перетащите предметы из каталога на план."
+        }
+        "Ordenar por esta coluna" => "Сортировать по этому столбцу",
+        "Clique numa linha para selecionar a peça na planta; clique duas vezes para modificá-la." => {
+            "Щёлкните строку, чтобы выделить предмет на плане; дважды щёлкните, чтобы изменить его."
+        }
+        "Imprimir…" => "Печать…",
+        "Imprimir" => "Печать",
+        "Carta (Letter)" => "Letter",
+        "Ajustada à folha" => "По размеру листа",
+        "Papel" => "Бумага",
+        "Orientação" => "Ориентация",
+        "Retrato" => "Книжная",
+        "Paisagem" => "Альбомная",
+        "Escala da planta" => "Масштаб плана",
+        "Incluir" => "Включить",
+        "Planta do pavimento" => "План этажа",
+        "O PDF abre numa aba nova; imprima de lá." => {
+            "PDF откроется в новой вкладке; печатайте оттуда."
+        }
+        "O PDF vai para a impressora padrão do sistema; sem ela, abre no visualizador de PDF." => {
+            "PDF отправляется на принтер по умолчанию; если его нет, открывается в программе просмотра PDF."
+        }
+        "Salvar PDF…" => "Сохранить PDF…",
+        "Imprimindo" => "Печать",
+        "Enviado para a impressora." => "Отправлено на принтер.",
+        "nenhuma impressora nem visualizador de PDF encontrados" => {
+            "не найдено ни принтера, ни программы просмотра PDF"
+        }
+        "Quantas vezes a imagem se repete (2 desenha pela metade)" => {
+            "Сколько раз повторяется изображение (2 рисует его вдвое меньше)"
+        }
+        "Restaurar" => "Сбросить",
+        "Volta ao material do arquivo" => "Вернуть материал из файла",
+        "Teto inclinado" => "Наклонный потолок",
+        "O teto acompanha o perfil das paredes (empenas, meia-água) em vez de ficar plano na altura do pavimento" => {
+            "Потолок повторяет профиль стен (фронтоны, односкатная крыша), а не остаётся плоским на высоте этажа"
+        }
+        "Cor da luz" => "Цвет света",
+        "Materiais do modelo" => "Материалы модели",
+        "Lendo o modelo…" => "Чтение модели…",
+        "O modelo não tem materiais com nome." => "У модели нет именованных материалов.",
+        "A cada {} min" => "Каждые {} мин",
+        "Salvo automaticamente há {} min." => "Автоматически сохранено {} мин назад.",
+        "Lista de móveis salva em {}" => "Список мебели сохранён в {}",
+        "Sem impressora pelo sistema: o PDF foi entregue ao visualizador de PDF; se ele não abrir, abra o arquivo {}" => {
+            "Нет системного принтера: PDF передан программе просмотра PDF; если он не откроется, откройте файл {}"
+        }
+        "⚠ Falha ao imprimir: {}" => "⚠ Не удалось напечатать: {}",
+        "Agrupar · Desagrupar" => "Сгруппировать · Разгруппировать",
+        "O navegador não abriu a aba nova: o PDF foi baixado; imprima de lá." => {
+            "Браузер не открыл новую вкладку: PDF скачан; печатайте оттуда."
+        }
+        "⚠ Outra tarefa estava em andamento: o PDF não foi salvo. Tente de novo." => {
+            "⚠ Выполнялась другая задача: PDF не сохранён. Попробуйте ещё раз."
+        }
         _ => return None,
     })
 }

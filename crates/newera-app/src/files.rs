@@ -282,7 +282,7 @@ pub(crate) fn save_bytes(
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(crate) use web::{pick, take_picked};
+pub(crate) use web::{Shown, open_in_tab, pick, take_picked};
 
 #[cfg(target_arch = "wasm32")]
 mod web {
@@ -325,6 +325,48 @@ mod web {
     /// Files picked since the last call.
     pub(crate) fn take_picked() -> Vec<Picked> {
         PICKED.with(|p| std::mem::take(&mut *p.borrow_mut()))
+    }
+
+    thread_local! {
+        /// The address of the blob the last tab was opened on. A tab reads
+        /// its blob while it opens, so it is let go when the next one opens:
+        /// one PDF is kept in memory, not one per print.
+        static TAB_URL: RefCell<Option<String>> = const { RefCell::new(None) };
+    }
+
+    /// Where bytes handed to [`open_in_tab`] went.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub(crate) enum Shown {
+        /// Into a tab of their own.
+        Tab,
+        /// Into the downloads: the browser kept the tab from opening.
+        Downloaded,
+    }
+
+    /// Opens `bytes` of `mime` in a tab of their own — a PDF, for the
+    /// browser's print — or downloads them as `name` when the browser keeps
+    /// the tab from opening; says which.
+    pub(crate) fn open_in_tab(name: &str, bytes: &[u8], mime: &str) -> Result<Shown, String> {
+        let fail = |e: wasm_bindgen::JsValue| format!("{e:?}");
+        let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(bytes));
+        let options = web_sys::BlobPropertyBag::new();
+        options.set_type(mime);
+        let blob = web_sys::Blob::new_with_u8_array_sequence_and_options(&parts, &options)
+            .map_err(fail)?;
+        let url = web_sys::Url::create_object_url_with_blob(&blob).map_err(fail)?;
+        let window = web_sys::window().ok_or("no window")?;
+        if let Some(previous) = TAB_URL.with(|last| last.borrow_mut().take()) {
+            let _ = web_sys::Url::revoke_object_url(&previous);
+        }
+        // The tab reads the blob while it opens: this address is kept until
+        // the next tab opens, or the tab would find nothing there.
+        if let Ok(Some(_)) = window.open_with_url_and_target(&url, "_blank") {
+            TAB_URL.with(|last| *last.borrow_mut() = Some(url));
+            return Ok(Shown::Tab);
+        }
+        web_sys::Url::revoke_object_url(&url).map_err(fail)?;
+        download(name, bytes)?;
+        Ok(Shown::Downloaded)
     }
 
     /// Hands `bytes` to the browser as a download named `name`.

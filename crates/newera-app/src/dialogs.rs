@@ -26,6 +26,9 @@ pub(crate) enum Dialog {
     ModifyFurniture {
         piece: Furniture,
         keep_ratio: bool,
+        /// The materials of its imported model, read when the Materiais
+        /// band is first opened.
+        materials: Option<ModelMaterials>,
     },
     NewLabel {
         at: Point2,
@@ -90,6 +93,175 @@ impl WallFinish {
     }
 }
 
+/// The named materials of a piece's imported model with the color the file
+/// gives each, or why the model could not be read.
+pub(crate) type ModelMaterials = Result<Vec<(String, [u8; 3])>, String>;
+
+/// Reads the materials of `piece`'s imported model.
+fn read_materials(app: &NewEraApp, piece: &Furniture) -> ModelMaterials {
+    let Some(file) = &piece.model else {
+        return Ok(Vec::new());
+    };
+    let path = app.document.read().resolve_asset(file);
+    let loaded = newera_catalog::load_model(&path).map_err(|e| e.to_string())?;
+    let mut found: Vec<(String, [u8; 3])> = Vec::new();
+    for m in &loaded.mesh.materials {
+        if m.name.is_empty() || found.iter().any(|(n, _)| *n == m.name) {
+            continue;
+        }
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let color = m.color.map(|c| (c.clamp(0.0, 1.0) * 255.0).round() as u8);
+        found.push((m.name.clone(), color));
+    }
+    Ok(found)
+}
+
+/// The override of the material `name`, made empty when it has none yet.
+fn override_of<'a>(
+    overrides: &'a mut Vec<newera_core::ModelMaterial>,
+    name: &str,
+) -> &'a mut newera_core::ModelMaterial {
+    let k = overrides
+        .iter()
+        .position(|m| m.name == name)
+        .unwrap_or_else(|| {
+            overrides.push(newera_core::ModelMaterial {
+                name: name.to_owned(),
+                key: None,
+                color: None,
+                texture: None,
+                shininess: None,
+                repeat: None,
+            });
+            overrides.len() - 1
+        });
+    &mut overrides[k]
+}
+
+/// One row per material of the model: its own color, or one set over it,
+/// an image over it (on the desktop) and how often that image repeats, and
+/// a way back to what the file says. Overrides left changing nothing are
+/// dropped, as the MCP `edit_model` tool drops them.
+#[cfg_attr(target_arch = "wasm32", allow(unused_variables))]
+fn model_material_rows(
+    ui: &mut egui::Ui,
+    piece: newera_core::FurnitureId,
+    overrides: &mut Vec<newera_core::ModelMaterial>,
+    found: &[(String, [u8; 3])],
+) {
+    grid(ui, "piece-materials-grid", |ui| {
+        for (name, own) in found {
+            let set = overrides.iter().find(|m| m.name == *name).cloned();
+            ui.label(name);
+            ui.horizontal(|ui| {
+                let mut tinted = set.as_ref().is_some_and(|m| m.color.is_some());
+                if ui.checkbox(&mut tinted, crate::i18n::tr("Cor")).changed() {
+                    override_of(overrides, name).color = tinted.then_some(*own);
+                }
+                let mut color = set.as_ref().and_then(|m| m.color).unwrap_or(*own);
+                if ui
+                    .add_enabled_ui(tinted, |ui| ui.color_edit_button_srgb(&mut color))
+                    .inner
+                    .changed()
+                {
+                    override_of(overrides, name).color = Some(color);
+                }
+                #[cfg(not(target_arch = "wasm32"))]
+                if let Some(path) = image_picker(ui, material_image_id(piece, name)) {
+                    override_of(overrides, name).texture = Some(Material {
+                        image: Some(path.display().to_string()),
+                        ..Material::default()
+                    });
+                }
+                if let Some(image) = set
+                    .as_ref()
+                    .and_then(|m| m.texture.as_ref())
+                    .and_then(|t| t.image.as_deref())
+                {
+                    let file = std::path::Path::new(image)
+                        .file_name()
+                        .map_or_else(|| image.to_owned(), |n| n.to_string_lossy().into_owned());
+                    ui.weak(file).on_hover_text(image);
+                    let mut repeat = set.as_ref().and_then(|m| m.repeat).unwrap_or(1.0);
+                    if ui
+                        .add(
+                            DragValue::new(&mut repeat)
+                                .range(0.05..=100.0)
+                                .speed(0.05)
+                                .prefix("×"),
+                        )
+                        .on_hover_text(crate::i18n::tr(
+                            "Quantas vezes a imagem se repete (2 desenha pela metade)",
+                        ))
+                        .changed()
+                    {
+                        override_of(overrides, name).repeat =
+                            ((repeat - 1.0).abs() > 1e-9).then_some(repeat);
+                    }
+                }
+                if set.is_some()
+                    && ui
+                        .small_button(crate::i18n::tr("Restaurar"))
+                        .on_hover_text(crate::i18n::tr("Volta ao material do arquivo"))
+                        .clicked()
+                {
+                    overrides.retain(|m| m.name != *name);
+                }
+            });
+            ui.end_row();
+        }
+    });
+    overrides.retain(|m| {
+        m.key.is_some()
+            || m.color.is_some()
+            || m.texture.is_some()
+            || m.shininess.is_some()
+            || m.repeat.is_some()
+    });
+}
+
+/// Where the image dialog of one material of one piece keeps its answer
+/// until it comes: the piece is part of it, so an answer that arrives after
+/// its dialog closed cannot land on another piece's material of that name.
+#[cfg(not(target_arch = "wasm32"))]
+fn material_image_id(piece: newera_core::FurnitureId, material: &str) -> egui::Id {
+    egui::Id::unique(("piece-material-image", piece, material))
+}
+
+/// A button that asks for an image file; returns the file on the frame the
+/// dialog answers with one.
+#[cfg(not(target_arch = "wasm32"))]
+fn image_picker(ui: &mut egui::Ui, id: egui::Id) -> Option<std::path::PathBuf> {
+    let mut chosen = None;
+    if let Some(asked) = ui.data(|d| d.get_temp::<crate::files::Asked>(id)) {
+        match asked.take() {
+            crate::files::Answer::Waiting => {}
+            crate::files::Answer::Chosen(path) => {
+                ui.data_mut(|d| d.remove::<crate::files::Asked>(id));
+                chosen = Some(path);
+            }
+            crate::files::Answer::Cancelled => {
+                ui.data_mut(|d| d.remove::<crate::files::Asked>(id));
+            }
+        }
+    }
+    // One dialog at a time, across the whole app.
+    if ui.small_button(crate::i18n::tr("Imagem…")).clicked()
+        && !crate::files::dialog_open()
+        && ui.data(|d| d.get_temp::<crate::files::Asked>(id)).is_none()
+    {
+        let asked = crate::files::ask(
+            crate::files::open_dialog(&[(
+                crate::i18n::tr("Imagem"),
+                &["png", "jpg", "jpeg", "webp", "bmp"][..],
+            )]),
+            Some(ui.ctx().clone()),
+        );
+        ui.data_mut(|d| d.insert_temp(id, asked));
+    }
+    chosen
+}
+
 #[derive(Debug)]
 #[allow(clippy::large_enum_variant)] // short-lived: returned once per frame
 pub(crate) enum DialogOutcome {
@@ -132,6 +304,7 @@ impl Dialog {
             [Element::Furniture(f)] => Some(Self::ModifyFurniture {
                 piece: f.clone(),
                 keep_ratio: false,
+                materials: None,
             }),
             _ => None,
         }
@@ -457,6 +630,16 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
                         ui.checkbox(&mut room.area_visible, crate::i18n::tr("Área na planta"));
                         ui.checkbox(&mut room.floor_visible, crate::i18n::tr("Piso"));
                         ui.checkbox(&mut room.ceiling_visible, crate::i18n::tr("Teto"));
+                        let mut sloped = !room.ceiling_flat;
+                        if ui
+                            .checkbox(&mut sloped, crate::i18n::tr("Teto inclinado"))
+                            .on_hover_text(crate::i18n::tr(
+                                "O teto acompanha o perfil das paredes (empenas, meia-água) em vez de ficar plano na altura do pavimento",
+                            ))
+                            .changed()
+                        {
+                            room.ceiling_flat = !sloped;
+                        }
                     });
                     ui.end_row();
                     ui.label(crate::i18n::tr("Contorno"));
@@ -581,8 +764,12 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
         Dialog::ModifyFurniture {
             mut piece,
             mut keep_ratio,
+            mut materials,
         } => {
             let before = (piece.width, piece.depth, piece.height);
+            // The model is read the first time its band is opened, not
+            // every time the dialog is.
+            let mut wants_materials = false;
             let answer = modal(
                 ctx,
                 &crate::i18n::fill("Modificar {}", &[&piece.name.to_lowercase()]),
@@ -663,6 +850,26 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
                             ui.label(crate::i18n::tr("Potência da luz"));
                             ui.add(egui::Slider::new(&mut light.power, 0.0..=1.0));
                             ui.end_row();
+                            if let Some(first) = light.sources.first().map(|s| s.color) {
+                                ui.label(crate::i18n::tr("Cor da luz"));
+                                ui.horizontal(|ui| {
+                                    // A temperature, when the lamp has one,
+                                    // is what its light looks like.
+                                    let mut color = light
+                                        .kelvin
+                                        .map_or(first, newera_core::lighting::kelvin_rgb8);
+                                    if ui.color_edit_button_srgb(&mut color).changed() {
+                                        for source in &mut light.sources {
+                                            source.color = color;
+                                        }
+                                        light.kelvin = None;
+                                    }
+                                    if let Some(kelvin) = light.kelvin {
+                                        ui.weak(format!("{kelvin:.0} K"));
+                                    }
+                                });
+                                ui.end_row();
+                            }
                         }
                         if piece.is_group() {
                             ui.label(crate::i18n::tr("Grupo"));
@@ -673,6 +880,32 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
                             ui.end_row();
                         }
                     });
+                    if piece.model.is_some() {
+                        egui::CollapsingHeader::new(format!(
+                            "{} {}",
+                            icon::PALETTE,
+                            crate::i18n::tr("Materiais do modelo")
+                        ))
+                        .id_salt("piece_materials")
+                        .show(ui, |ui| match &materials {
+                            None => {
+                                wants_materials = true;
+                                ui.weak(crate::i18n::tr("Lendo o modelo…"));
+                            }
+                            Some(Err(err)) => {
+                                ui.colored_label(
+                                    egui::Color32::from_rgb(200, 60, 50),
+                                    format!("⚠ {err}"),
+                                );
+                            }
+                            Some(Ok(found)) if found.is_empty() => {
+                                ui.weak(crate::i18n::tr("O modelo não tem materiais com nome."));
+                            }
+                            Some(Ok(found)) => {
+                                model_material_rows(ui, piece.id, &mut piece.materials, found);
+                            }
+                        });
+                    }
                     egui::CollapsingHeader::new(crate::i18n::tr("Informações"))
                         .id_salt("piece_info")
                         .show(ui, |ui| {
@@ -710,6 +943,20 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
                         });
                 },
             );
+            if wants_materials && materials.is_none() {
+                materials = Some(read_materials(app, &piece));
+            }
+            // A closing dialog lets go of the image dialogs it was waiting on.
+            #[cfg(not(target_arch = "wasm32"))]
+            if answer.is_some()
+                && let Some(Ok(found)) = &materials
+            {
+                ctx.data_mut(|d| {
+                    for (name, _) in found {
+                        d.remove::<crate::files::Asked>(material_image_id(piece.id, name));
+                    }
+                });
+            }
             if keep_ratio {
                 // Scale the other sizes by whichever one changed.
                 let (w0, d0, h0) = before;
@@ -730,6 +977,7 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
                 Dialog::ModifyFurniture {
                     piece: piece.clone(),
                     keep_ratio,
+                    materials,
                 },
                 || Command::update(piece),
             )
@@ -1440,6 +1688,11 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
                             crate::i18n::tr("Copiar · Recortar · Colar · Duplicar"),
                         ),
                         (
+                            "Ctrl+G · Ctrl+Shift+G",
+                            crate::i18n::tr("Agrupar · Desagrupar"),
+                        ),
+                        ("Ctrl+P", crate::i18n::tr("Imprimir")),
+                        (
                             "Enter · Del · Esc",
                             crate::i18n::tr("Modificar · Excluir · Cancelar"),
                         ),
@@ -1524,5 +1777,138 @@ fn finish(
         }
         Some(false) => DialogOutcome::Close,
         None => DialogOutcome::Keep(keep),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! The properties dialogs, driven as someone would: open, change, OK.
+
+    use egui_kittest::Harness;
+    use egui_kittest::kittest::Queryable;
+    use newera_core::{Document, ElementId, Point2, SharedDocument};
+
+    use super::*;
+
+    /// An editor on `doc`, settled for a few frames.
+    fn app(doc: Document) -> Harness<'static, NewEraApp> {
+        let document = SharedDocument::new(doc);
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1280.0, 860.0))
+            .with_step_dt(1.0 / 60.0)
+            .build_eframe(move |cc| NewEraApp::new(cc, document, None));
+        h.run_steps(3);
+        h
+    }
+
+    /// Inserts `piece` and returns its id.
+    fn place(doc: &mut Document, mut piece: Furniture) -> ElementId {
+        piece.id = doc.new_furniture_id();
+        let id = piece.id.into();
+        doc.execute(Command::insert(piece)).unwrap();
+        id
+    }
+
+    /// The room dialog turns the flat ceiling into one that follows the
+    /// walls, and back.
+    #[test]
+    fn the_room_dialog_slopes_the_ceiling() {
+        let mut doc = Document::default();
+        let room = Room::new(
+            doc.new_room_id(),
+            "Sótão",
+            vec![
+                Point2::new(0.0, 0.0),
+                Point2::new(300.0, 0.0),
+                Point2::new(300.0, 300.0),
+            ],
+        );
+        let id = room.id;
+        doc.execute(Command::insert(room)).unwrap();
+        let mut h = app(doc);
+        h.state_mut().open_modify(&[id.into()]);
+        h.run_steps(3);
+        h.get_by_label("Teto inclinado").click();
+        h.run_steps(2);
+        h.get_by_label_contains("OK").click();
+        h.run_steps(4);
+        let doc = h.state().document.read();
+        assert!(!doc.home().room(id).unwrap().ceiling_flat);
+    }
+
+    /// A lamp's dialog has its light's color beside its power.
+    #[test]
+    fn a_lamp_shows_the_color_of_its_light() {
+        let mut doc = Document::default();
+        let lamp = newera_catalog::find("light-ceiling")
+            .unwrap()
+            .instantiate(doc.new_furniture_id(), Point2::new(100.0, 100.0));
+        assert!(lamp.light.is_some(), "the catalog lamp lights");
+        let id = place(&mut doc, lamp);
+        let mut h = app(doc);
+        h.state_mut().open_modify(&[id]);
+        h.run_steps(3);
+        h.get_by_label("Potência da luz");
+        h.get_by_label("Cor da luz");
+    }
+
+    /// The materials of an imported model are listed when their band
+    /// opens, and a color set on one is kept on the piece by its name.
+    #[test]
+    fn an_imported_model_lists_its_materials() {
+        let dir = std::env::temp_dir().join(format!("newera-dialog-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("m.mtl"), "newmtl tecido\nKd 0.5 0.2 0.1\n").unwrap();
+        std::fs::write(
+            dir.join("m.obj"),
+            "mtllib m.mtl\nusemtl tecido\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 0 1\nf 1 2 3\nf 1 3 4\n",
+        )
+        .unwrap();
+        let mut doc = Document::default();
+        let id = place(
+            &mut doc,
+            Furniture {
+                catalog: "imported".into(),
+                name: "Poltrona".into(),
+                width: 80.0,
+                depth: 80.0,
+                height: 80.0,
+                model: Some(dir.join("m.obj").display().to_string()),
+                ..Furniture::default()
+            },
+        );
+        let mut h = app(doc);
+        h.state_mut().open_modify(&[id]);
+        // The dialog settles in the middle of the window once measured.
+        h.run_steps(8);
+        h.get_by_label_contains("Materiais do modelo").click();
+        h.run_steps(4);
+        h.get_by_label("tecido");
+        h.get_all_by_label("Cor")
+            .last()
+            .expect("the material's color switch")
+            .click();
+        h.run_steps(2);
+        h.get_by_label_contains("OK").click();
+        h.run_steps(4);
+        let ElementId::Furniture(fid) = id else {
+            unreachable!()
+        };
+        let materials = h
+            .state()
+            .document
+            .read()
+            .home()
+            .piece(fid)
+            .unwrap()
+            .materials
+            .clone();
+        assert_eq!(materials.len(), 1);
+        assert_eq!(materials[0].name, "tecido");
+        assert!(materials[0].color.is_some());
+        for file in ["m.obj", "m.mtl"] {
+            let _ = std::fs::remove_file(dir.join(file));
+        }
+        let _ = std::fs::remove_dir(&dir);
     }
 }

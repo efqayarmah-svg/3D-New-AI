@@ -223,6 +223,10 @@ fotos com path tracing. Todas as imagens saíram do próprio editor.
 - **Imagens que vendem o projeto.** Planta humanizada, elevações e cortes, vista aérea em
   corte, fotos com o sol da bússola e as luzes que você colocou, e vídeos por um caminho de
   câmera. Tudo renderiza na CPU, até num servidor sem tela.
+- **Os hábitos de editor do Sweet Home 3D.** Lista de móveis ordenável com exportação em
+  CSV, impressão (planta, lista de móveis e vista 3D em A4, A3 ou Carta), agrupar e
+  desagrupar, alinhar e distribuir, cor e imagem por material nos modelos importados e
+  salvamento automático com recuperação após falha.
 - **Alternativas sem medo.** Duplique a planta numa aba nova, mude e compare lado a lado.
 
 A lista completa de ferramentas MCP, os modos de linha de comando e como compilar estão no
