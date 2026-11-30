@@ -141,6 +141,7 @@ const CATEGORIES: &[(&str, &[&str])] = &[
         ],
     ),
     ("joinery", &["joinery", "cabinet_run", "embed", "cut_list"]),
+    ("quantities", &["quantities"]),
     (
         "reviews",
         &[

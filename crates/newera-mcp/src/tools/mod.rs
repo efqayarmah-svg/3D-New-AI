@@ -11,6 +11,7 @@
 //! | [`furniture`] | `place`, `arrange` |
 //! | [`joinery`] | `joinery`, `cut_list` |
 //! | [`cabinets`] | `cabinet_run`, `embed` |
+//! | [`quantities`] | `quantities` |
 //! | [`roof`] | `fit_roof` |
 //! | [`lighting`] | `lighting`, `edit_lighting` |
 //! | [`render`] | `render_plan`, `show_plan`, `render_3d`, `render_photo`, `export` |
@@ -59,6 +60,7 @@ mod model;
 mod native_job;
 mod plumbing;
 mod project;
+mod quantities;
 mod read;
 mod render;
 mod reply;
@@ -112,6 +114,7 @@ impl NewEraMcp {
             Self::render_router(),
             Self::joinery_router(),
             Self::cabinets_router(),
+            Self::quantities_router(),
             Self::furniture_router(),
             Self::elements_router(),
             Self::feedback_router(),

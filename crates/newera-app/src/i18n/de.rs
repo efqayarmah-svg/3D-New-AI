@@ -52,6 +52,310 @@ pub(super) fn translation(pt: &str) -> Option<&'static str> {
         "Serra" => "Sägeschnitt",
         "Refilo por lado" => "Besäumung je Seite",
         "{}: {}" => "{}: {}",
+        "Instalações" => "Haustechnik",
+        "Quantitativos…" => "Mengenermittlung …",
+        "Papel de parede" => "Tapete",
+        "Nenhuma parede para revestir: marque os cômodos acima." => {
+            "Keine Wände zu bekleben: Räume oben ankreuzen."
+        }
+        "Salvar plano de corte (CSV)" => "Zuschnittplan speichern (CSV)",
+        "Nenhum cômodo neste pavimento." => "Keine Räume in diesem Geschoss.",
+        "Rolo" => "Rolle",
+        "Estampa" => "Muster",
+        "Sem encaixe" => "Ansatzfrei",
+        "Encaixe reto" => "Gerader Ansatz",
+        "Encaixe desencontrado" => "Versetzter Ansatz",
+        "Rapport" => "Rapport",
+        "Sobra para corte" => "Schnittzugabe",
+        "Faixa livre sob o teto" => "Freier Streifen unter der Decke",
+        "Rolos de reserva" => "Reserverollen",
+        "Revestir atrás da marcenaria" => "Hinter Einbaumöbeln tapezieren",
+        "Revestir entre os armários da cozinha" => "Zwischen den Küchenschränken tapezieren",
+        "{} rolo|{} rolos" => "{} Rolle|{} Rollen",
+        "{} m² de parede, {} m² de papel, {}% de perda." => {
+            "{} m² Wand, {} m² Tapete, {} % Verschnitt."
+        }
+        "Sem perda nenhuma seriam {}." => "Ganz ohne Verschnitt wären es {}.",
+        "Parede curva não medida: {} em {}" => "Gekrümmte Wand nicht gemessen: {} in {}",
+        "Cômodo" => "Raum",
+        "Parede" => "Wand",
+        "Faixas" => "Bahnen",
+        "Plano de corte" => "Zuschnittplan",
+        "Rolo {}: {} cm usados" => "Rolle {}: {} cm verbraucht",
+        "da sobra" => "aus einem Rest",
+        "Portas, janelas e marcenaria descontadas; os pedaços acima e abaixo das janelas saem das sobras dos rolos." => {
+            "Türen, Fenster und Einbaumöbel sind abgezogen; die Stücke über und unter den Fenstern kommen aus den Rollenresten."
+        }
+        "Plano de corte salvo em {}" => "Zuschnittplan gespeichert unter {}",
+        "Parede norte" => "Nordwand",
+        "Parede leste" => "Ostwand",
+        "Parede sul" => "Südwand",
+        "Parede oeste" => "Westwand",
+        "Teto tensionado" => "Spanndecke",
+        "Anel Ø {} cm para spot" => "Ring Ø {} cm für Spot",
+        "Base {}×{} cm para painel" => "Rahmen {}×{} cm für Panel",
+        "Base com gancho para pendente ou plafon" => "Hakenplatte für Pendel- oder Deckenleuchte",
+        "Filme" => "Folie",
+        "Barras de perfil de {} cm" => "Profilstangen à {} cm",
+        "Inserto de acabamento" => "Abdeckeinlage",
+        "Fixações do perfil" => "Profilbefestigungen",
+        "Cantos internos" => "Innenecken",
+        "Cantos externos" => "Außenecken",
+        "Passagens de tubo" => "Rohrdurchführungen",
+        "Largura do filme" => "Folienbreite",
+        "Barra de perfil" => "Profilstange",
+        "Rebaixo mínimo" => "Mindestabhängung",
+        "Nenhum teto para calcular: marque os cômodos acima." => {
+            "Keine Decke zu berechnen: Räume oben ankreuzen."
+        }
+        "Salvar lista de compras (CSV)" => "Einkaufsliste speichern (CSV)",
+        "{} m² de teto" => "{} m² Decke",
+        "{} m² de filme, {} m de emendas, {} m de perfil e inserto." => {
+            "{} m² Folie, {} m Nähte, {} m Profil und Einlage."
+        }
+        "{} de {} cm (sem perda seriam {}), {} fixações, {} cantos internos e {} externos." => {
+            "{} à {} cm (ohne Verschnitt {}), {} Befestigungen, {} Innen- und {} Außenecken."
+        }
+        "{} barra|{} barras" => "{} Stange|{} Stangen",
+        "Perímetro" => "Umfang",
+        "Panos de filme" => "Folienbahnen",
+        "Emendas" => "Nähte",
+        "Rebaixo" => "Abhängung",
+        "Altura final" => "Fertighöhe",
+        "Plataformas para as luminárias" => "Montageplatten für die Leuchten",
+        "{} tubo atravessa o teto|{} tubos atravessam o teto" => {
+            "{} Rohr geht durch die Decke|{} Rohre gehen durch die Decke"
+        }
+        "{}: teto inclinado, área medida na inclinação." => {
+            "{}: geneigte Decke, Fläche in der Neigung gemessen."
+        }
+        "O rebaixo cresce onde há spots embutidos (7 cm) ou painéis (6 cm). Os panos seguem a direção com menos emendas." => {
+            "Die Abhängung wächst bei Einbauspots (7 cm) oder Panels (6 cm). Die Bahnen laufen in der Richtung mit den wenigsten Nähten."
+        }
+        "Lista salva em {}" => "Liste gespeichert unter {}",
+        "Guarnições e batentes" => "Türverkleidung und Futter",
+        "Nenhuma porta nos cômodos marcados." => "Keine Türen in den angekreuzten Räumen.",
+        "Canto da guarnição" => "Ecken der Bekleidung",
+        "Cortado a 45°" => "Auf Gehrung (45°)",
+        "Travessa sobre os montantes" => "Querstück auf den Seitenteilen",
+        "Recuo da guarnição" => "Rücksprung der Bekleidung",
+        "Profundidade do batente" => "Zargentiefe",
+        "Aumentos de batente" => "Futterverbreiterungen",
+        "Incluir vãos sem porta" => "Auch Öffnungen ohne Tür",
+        "{} porta|{} portas" => "{} Tür|{} Türen",
+        "Guarnições: {} de {} cm." => "Bekleidungen: {} à {} cm.",
+        "Aumentos de batente de {} cm: {} de {} cm." => "Futterbretter {} cm: {} à {} cm.",
+        "Peça de {} cm maior que a barra: compre barras mais longas." => {
+            "Teil von {} cm länger als die Stange: längere Stangen kaufen."
+        }
+        "Vão" => "Öffnung",
+        "Lados" => "Seiten",
+        "Aumento" => "Futter",
+        "Cada lado da parede com um cômodo desenhado leva guarnição; o aumento de batente cobre o que a parede tem além do batente." => {
+            "Jede Wandseite mit gezeichnetem Raum bekommt eine Bekleidung; das Futter deckt die Wand jenseits der Zarge."
+        }
+        "Guarnições de {} cm" => "Bekleidungen à {} cm",
+        "Aumentos de batente de {} × {} cm" => "Futterbretter {} × {} cm",
+        "Cortinas e persianas" => "Vorhänge und Rollos",
+        "Nenhuma janela nos cômodos marcados." => "Keine Fenster in den angekreuzten Räumen.",
+        "Varão de {} cm" => "Gardinenstange {} cm",
+        "Suportes do varão" => "Stangenhalter",
+        "Tecido da cortina" => "Vorhangstoff",
+        "Voal" => "Gardine",
+        "Fita franzidora" => "Faltenband",
+        "Ganchos" => "Haken",
+        "Persiana {} × {} cm" => "Rollo {} × {} cm",
+        "franzido" => "Raffung",
+        "Cortinas" => "Vorhänge",
+        "Persianas" => "Rollos",
+        "Varão" => "Stange",
+        "No teto" => "An der Decke",
+        "Acima da janela" => "Über dem Fenster",
+        "passa" => "Überstand",
+        "Cortina até" => "Vorhänge bis",
+        "O piso" => "Zum Boden",
+        "Abaixo do peitoril" => "Unter die Fensterbank",
+        "Persiana sobre o vão" => "Rollo über die Öffnung",
+        "{} janela|{} janelas" => "{} Fenster|{} Fenster",
+        "Varões: {}; {} suportes." => "Stangen: {}; {} Halter.",
+        "Tecido: {} m de cortina, {} m de voal. Fita: {} m, {} ganchos." => {
+            "Stoff: {} m Vorhang, {} m Gardine. Band: {} m, {} Haken."
+        }
+        "Persianas: {}." => "Rollos: {}.",
+        "Queda" => "Fallhöhe",
+        "Cortina" => "Vorhang",
+        "Persiana" => "Rollo",
+        "O varão passa da janela dos dois lados, sem passar da parede. Tecido mais largo que a queda é cortado no comprimento, como o voal; o mais estreito, em panos da altura, com barra e bainha." => {
+            "Die Stange reicht auf beiden Seiten über das Fenster, aber nicht über die Wand. Stoff, der breiter als die Fallhöhe ist, wird längs geschnitten wie Gardinen; schmalerer in Bahnen der Höhe, mit Kopf und Saum."
+        }
+        "Nada para pintar: marque os cômodos e as paredes ou os tetos acima." => {
+            "Nichts zu streichen: Räume und Wände oder Decken oben ankreuzen."
+        }
+        "demãos" => "Anstriche",
+        "Tetos" => "Decken",
+        "Fundo preparador" => "Grundierung",
+        "Paredes a partir de" => "Wände ab",
+        "Perda" => "Verlust",
+        "Pintar os requadros" => "Laibungen streichen",
+        "Pintar atrás da marcenaria" => "Hinter Einbaumöbeln streichen",
+        "{} m² de parede e {} m² de teto" => "{} m² Wand und {} m² Decke",
+        "Tinta de parede: {} l: {}." => "Wandfarbe: {} l: {}.",
+        "Tinta de teto: {} l: {}." => "Deckenfarbe: {} l: {}.",
+        "Fundo preparador: {} l: {}." => "Grundierung: {} l: {}.",
+        "Requadros" => "Laibungen",
+        "Portas, janelas, vãos e marcenaria descontados; os requadros das janelas do lado do cômodo somados. Paredes de banheiros e lavanderias ficam para o azulejo. As latas são a combinação que sobra menos." => {
+            "Türen, Fenster, Öffnungen und Einbaumöbel abgezogen; die raumseitigen Fensterlaibungen hinzugerechnet. Wände von Bädern und Waschküchen bleiben den Fliesen. Die Eimer sind die Mischung mit dem geringsten Rest."
+        }
+        "Tinta de parede, lata de {} l" => "Wandfarbe, Eimer {} l",
+        "Tinta de teto, lata de {} l" => "Deckenfarbe, Eimer {} l",
+        "Fundo preparador, lata de {} l" => "Grundierung, Eimer {} l",
+        "Contrapiso e concreto" => "Estrich und Beton",
+        "Concreto" => "Beton",
+        "Lajes" => "Decken",
+        "Pilares e sapatas" => "Stützen und Fundamente",
+        "Vigas de concreto" => "Betonbalken",
+        "Contrapiso" => "Estrich",
+        "Mistura" => "Mischung",
+        "Pronta em sacos" => "Fertigmischung in Säcken",
+        "Cimento e areia na obra" => "Zement und Sand vor Ort",
+        "Consumo e saco" => "Verbrauch und Sack",
+        "Traço e saco de cimento" => "Mischverhältnis und Zementsack",
+        "Tela no contrapiso" => "Matte im Estrich",
+        "Laje" => "Decke",
+        "Viga" => "Balken",
+        "Contrapiso pronto, saco de {} kg" => "Fertigestrich, Sack {} kg",
+        "Cimento, saco de {} kg" => "Zement, Sack {} kg",
+        "Areia" => "Sand",
+        "Lona plástica" => "Folie",
+        "Fita de borda" => "Randdämmstreifen",
+        "Tela" => "Matte",
+        "Cimento para concreto, saco de {} kg" => "Zement für Beton, Sack {} kg",
+        "Areia para concreto" => "Sand für Beton",
+        "Brita" => "Kies",
+        "Aço (estimativa)" => "Stahl (Schätzung)",
+        "Contrapiso: {} m², {} m³" => "Estrich: {} m², {} m³",
+        "Mistura pronta: {} kg, {} sacos de {} kg." => "Fertigmischung: {} kg, {} Säcke à {} kg.",
+        "Cimento: {} kg, {} sacos de {} kg; areia: {} m³." => {
+            "Zement: {} kg, {} Säcke à {} kg; Sand: {} m³."
+        }
+        "Lona plástica: {} m². Fita de borda: {} m." => "Folie: {} m². Randdämmstreifen: {} m.",
+        "Tela: {} m²." => "Matte: {} m².",
+        "Concreto: {} m³" => "Beton: {} m³",
+        "Elemento" => "Element",
+        "Quantidade" => "Anzahl",
+        "Volume" => "Volumen",
+        "Na obra (1:2:3): {} sacos de cimento de {} kg, {} m³ de areia, {} m³ de brita, {} l de água." => {
+            "Vor Ort (1:2:3): {} Säcke Zement à {} kg, {} m³ Sand, {} m³ Kies, {} l Wasser."
+        }
+        "Aço: cerca de {} kg." => "Stahl: etwa {} kg.",
+        "Contrapiso sobre o piso de cada cômodo dentro das paredes. Concreto das lajes de cada pavimento até a face externa das paredes, dos pilares e sapatas desenhados e, se marcadas, das vigas. O aço é a taxa usual de cada elemento: confirme com o projeto estrutural." => {
+            "Estrich auf dem Boden jedes Raums innerhalb seiner Wände. Beton der Decke jedes Geschosses bis zur Außenseite der Wände, der gezeichneten Stützen und Fundamente und, wenn angekreuzt, der Balken. Der Stahl ist der übliche Satz je Element: mit der Statik abgleichen."
+        }
+        "Alvenaria" => "Mauerwerk",
+        "Nenhuma parede para assentar." => "Keine Wände zu mauern.",
+        "Argamassa de assentamento, saco de {} kg" => "Mauermörtel, Sack {} kg",
+        "Vergas e contravergas" => "Stürze und Brüstungsriegel",
+        "Drywall" => "Trockenbau",
+        "Vidro" => "Glas",
+        "Madeira" => "Holz",
+        "Reboco das duas faces" => "Putz beidseitig",
+        "Argamassa" => "Mörtel",
+        "Vergas passam do vão" => "Sturzauflager",
+        "{} m² de alvenaria" => "{} m² Mauerwerk",
+        "{}: {} m², {} peças." => "{}: {} m², {} Stück.",
+        "Argamassa: {} m³, {} kg, {} sacos de {} kg." => "Mörtel: {} m³, {} kg, {} Säcke à {} kg.",
+        "Vergas e contravergas: {} m em {} peças." => {
+            "Stürze und Brüstungsriegel: {} m in {} Stück."
+        }
+        "Não assentadas: {} m² de {}." => "Nicht gemauert: {} m² {}.",
+        "Tijolo ou bloco" => "Ziegel oder Block",
+        "Peças" => "Stück",
+        "Paredes pela linha de centro e altura média, menos portas, janelas e vãos. * Parede sem tipo: tijolo cerâmico pela espessura do núcleo, sem o reboco. Vergas e contravergas passam do vão dos dois lados." => {
+            "Wände entlang der Achse und mittleren Höhe, abzüglich Türen, Fenster und Öffnungen. * Wand ohne Typ: Ziegel nach Kerndicke, ohne Putz. Stürze und Brüstungsriegel reichen beidseitig über die Öffnung."
+        }
+        "Resumo" => "Übersicht",
+        "Papel de parede, rolo de {} × {} cm" => "Tapete, Rolle {} × {} cm",
+        "Cada contagem segue as escolhas e os cômodos marcados na sua aba." => {
+            "Jede Berechnung folgt den Einstellungen und angekreuzten Räumen ihres Reiters."
+        }
+        "Salvar lista completa (CSV)" => "Ganze Liste speichern (CSV)",
+        "Nada para comprar ainda: marque os cômodos nas abas." => {
+            "Noch nichts zu kaufen: Räume in den Reitern ankreuzen."
+        }
+        "Rodapé" => "Sockelleiste",
+        "Nenhum rodapé para calcular: marque os cômodos acima." => {
+            "Keine Sockelleiste zu berechnen: Räume oben ankreuzen."
+        }
+        "Sistema" => "System",
+        "Com peças de encaixe" => "Mit Formteilen",
+        "Cortado a 45° e colado" => "45° auf Gehrung, geklebt",
+        "Barra de rodapé" => "Leistenlänge",
+        "Altura e espessura" => "Höhe und Stärke",
+        "Guarnição da porta" => "Türbekleidung",
+        "Passar atrás da marcenaria" => "Hinter Einbaumöbeln führen",
+        "{} m de rodapé" => "{} m Sockelleiste",
+        "{} de {} cm (sem perda seriam {})." => "{} à {} cm (ohne Verschnitt {}).",
+        "Cantos internos: {}, externos: {}. Junções: {}, {} atrás de móveis." => {
+            "Innenecken: {}, Außenecken: {}. Stöße: {}, {} hinter Möbeln."
+        }
+        "Terminais: {} esquerdos e {} direitos. Fixações: {}." => {
+            "Endkappen: {} links und {} rechts. Befestigungen: {}."
+        }
+        "Tubos de cola: {}." => "Klebstoffkartuschen: {}.",
+        "Portas" => "Türen",
+        "Peças fixas" => "Feste Einbauten",
+        "Junções" => "Stöße",
+        "O rodapé para nas guarnições das portas e nas peças fixas no piso (marcenaria, lava-louças, banheira, escada) e passa atrás dos móveis soltos, onde ficam as junções. Em vãos sem porta, contorna o requadro." => {
+            "Die Sockelleiste endet an Türbekleidungen und an fest am Boden stehenden Teilen (Einbaumöbel, Geschirrspüler, Badewanne, Treppe) und läuft hinter freistehenden Möbeln, wo die Stöße liegen. In einer Öffnung ohne Tür umläuft sie die Laibung."
+        }
+        "Barras de rodapé de {} cm" => "Sockelleisten à {} cm",
+        "Conectores" => "Verbinder",
+        "Terminais esquerdos" => "Endkappen links",
+        "Terminais direitos" => "Endkappen rechts",
+        "Fixações" => "Befestigungen",
+        "Tubos de cola" => "Klebstoffkartuschen",
+        "Pisos e azulejos" => "Fliesen",
+        "Nada para revestir: marque os cômodos e o piso ou as paredes acima." => {
+            "Nichts zu fliesen: Räume und Boden oder Wände oben ankreuzen."
+        }
+        "m² por caixa" => "m² pro Karton",
+        "Azulejo" => "Wandfliese",
+        "Junta" => "Fuge",
+        "Paginação" => "Verlegemuster",
+        "Reserva para quebras" => "Reserve für Bruch",
+        "Revestir sob e atrás da marcenaria" => "Unter und hinter Einbaumöbeln fliesen",
+        "Revestir sob e atrás da banheira" => "Unter und hinter der Badewanne fliesen",
+        "Impermeabilizar as áreas molhadas" => "Nassbereiche abdichten",
+        "{}: {} m², {} inteiras e {} recortes: {} peças, {} com a reserva" => {
+            "{}: {} m², {} ganze und {} geschnittene: {} Fliesen, {} mit Reserve"
+        }
+        "{} caixa|{} caixas" => "{} Karton|{} Kartons",
+        "Argamassa: {} ({} kg). Rejunte: {} ({} kg). Espaçadores: cerca de {}." => {
+            "Kleber: {} ({} kg). Fugenmörtel: {} ({} kg). Fugenkreuze: etwa {}."
+        }
+        "{} saco|{} sacos" => "{} Sack|{} Säcke",
+        "{} embalagem|{} embalagens" => "{} Packung|{} Packungen",
+        "Impermeabilização: {} m²." => "Abdichtung: {} m².",
+        "Superfície" => "Fläche",
+        "Recortes" => "Geschnitten",
+        "Recortes saem das sobras de outras peças quando cabem. Sem piso sob a banheira e a marcenaria, sem azulejo atrás da banheira abaixo da borda: lá vai só a impermeabilização." => {
+            "Zuschnitte kommen aus Resten anderer Fliesen, wenn sie passen. Keine Bodenfliesen unter Wanne und Möbeln, keine Wandfliesen hinter der Wanne unter dem Rand: dort nur die Abdichtung."
+        }
+        "Caixas de {} m²" => "Kartons à {} m²",
+        "Argamassa, sacos de {} kg" => "Fliesenkleber, Säcke à {} kg",
+        "Rejunte, embalagens de {} kg" => "Fugenmörtel, Packungen à {} kg",
+        "Espaçadores" => "Fugenkreuze",
+        "Impermeabilização" => "Abdichtung",
+        "Conforme o cômodo" => "Je nach Raum",
+        "Até o teto" => "Bis zur Decke",
+        "Só entre os armários" => "Nur Küchenrückwand",
+        "Nenhuma" => "Keine",
+        "Reta" => "Gerade",
+        "Amarrada" => "Versetzt",
+        "Diagonal" => "Diagonal",
+        "O que gastar menos" => "Am sparsamsten",
+        "Canto" => "Ecke",
+        "Peças inteiras" => "Ganze",
         "{} peça|{} peças" => "{} Teil|{} Teile",
         "{} chapa|{} chapas" => "{} Platte|{} Platten",
         "Maior que a chapa, prever emenda ou chapa maior: {}" => {
