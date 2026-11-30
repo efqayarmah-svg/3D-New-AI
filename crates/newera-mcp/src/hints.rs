@@ -96,6 +96,7 @@ const HINTS: &[(&str, &str, Effect, bool)] = &[
     ),
     ("background", "Find walls in a scan", Effect::Read, false),
     ("cut_list", "Cut list", Effect::Read, false),
+    ("quantities", "Count wallpaper", Effect::Read, false),
     ("render_plan", "Render the floor plan", Effect::Read, false),
     ("show_plan", "Show the plan", Effect::Read, false),
     ("render_3d", "Render a 3D view", Effect::Read, false),

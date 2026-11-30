@@ -961,6 +961,88 @@ pub(super) fn translation(pt: &str) -> Option<&'static str> {
         "NEWERA_LIBRARY e NEWERA_PLUGINS, ao abrir o programa, trocam essas pastas." => {
             "NEWERA_LIBRARY и NEWERA_PLUGINS при запуске программы заменяют эти папки."
         }
+        "Instalações" => "Инженерные сети",
+        "Quantitativos…" => "Ведомость объёмов…",
+        "Papel de parede" => "Обои",
+        "Nenhuma parede para revestir: marque os cômodos acima." => {
+            "Нет стен для оклейки: отметьте помещения выше."
+        }
+        "Salvar plano de corte (CSV)" => "Сохранить план раскроя (CSV)",
+        "Nenhum cômodo neste pavimento." => "На этом этаже нет помещений.",
+        "Rolo" => "Рулон",
+        "Estampa" => "Рисунок",
+        "Sem encaixe" => "Без подгонки",
+        "Encaixe reto" => "Прямая подгонка",
+        "Encaixe desencontrado" => "Подгонка со смещением",
+        "Rapport" => "Раппорт",
+        "Sobra para corte" => "Припуск на обрезку",
+        "Faixa livre sob o teto" => "Свободная полоса под потолком",
+        "Rolos de reserva" => "Запасные рулоны",
+        "Revestir atrás da marcenaria" => "Оклеивать за встроенной мебелью",
+        "Revestir entre os armários da cozinha" => "Оклеивать между кухонными шкафами",
+        "{} rolo|{} rolos" => "{} рулон|{} рулона|{} рулонов",
+        "{} m² de parede, {} m² de papel, {}% de perda." => {
+            "{} м² стен, {} м² обоев, {}% отходов."
+        }
+        "Sem perda nenhuma seriam {}." => "Совсем без отходов было бы {}.",
+        "Parede curva não medida: {} em {}" => "Кривая стена не измерена: {} в {}",
+        "Cômodo" => "Помещение",
+        "Parede" => "Стена",
+        "Faixas" => "Полосы",
+        "Plano de corte" => "План раскроя",
+        "Rolo {}: {} cm usados" => "Рулон {}: использовано {} см",
+        "da sobra" => "из остатка",
+        "Portas, janelas e marcenaria descontadas; os pedaços acima e abaixo das janelas saem das sobras dos rolos." => {
+            "Двери, окна и встроенная мебель вычтены; куски над и под окнами берутся из остатков рулонов."
+        }
+        "Plano de corte salvo em {}" => "План раскроя сохранён в {}",
+        "Parede norte" => "Северная стена",
+        "Parede leste" => "Восточная стена",
+        "Parede sul" => "Южная стена",
+        "Parede oeste" => "Западная стена",
+        // The stretch-ceiling tab.
+        "Teto tensionado" => "Натяжной потолок",
+        "Base com gancho para pendente ou plafon" => "Закладная с крюком под люстру или светильник",
+        "Filme" => "Полотно",
+        "Inserto de acabamento" => "Маскировочная вставка",
+        "Fixações do perfil" => "Крепёж профиля",
+        "Cantos internos" => "Внутренние углы",
+        "Cantos externos" => "Внешние углы",
+        "Passagens de tubo" => "Обводы труб",
+        "Largura do filme" => "Ширина полотна",
+        "Barra de perfil" => "Длина профиля",
+        "Rebaixo mínimo" => "Минимальный отступ",
+        "Nenhum teto para calcular: marque os cômodos acima." => {
+            "Нет потолков для расчёта: отметьте помещения выше."
+        }
+        "Salvar lista de compras (CSV)" => "Сохранить список покупок (CSV)",
+        "Perímetro" => "Периметр",
+        "Panos de filme" => "Полотна",
+        "Emendas" => "Швы",
+        "Rebaixo" => "Отступ",
+        "Altura final" => "Итоговая высота",
+        "Plataformas para as luminárias" => "Закладные под светильники",
+        "O rebaixo cresce onde há spots embutidos (7 cm) ou painéis (6 cm). Os panos seguem a direção com menos emendas." => {
+            "Отступ больше там, где есть встроенные споты (7 см) или панели (6 см). Полотна идут в направлении с наименьшим числом швов."
+        }
+        "Anel Ø {} cm para spot" => "Кольцо Ø {} см под спот",
+        "Base {}×{} cm para painel" => "Закладная {}×{} см под панель",
+        "Barras de perfil de {} cm" => "Профиль по {} см",
+        "{} m² de teto" => "{} м² потолка",
+        "{} m² de filme, {} m de emendas, {} m de perfil e inserto." => {
+            "{} м² полотна, {} м швов, {} м профиля и вставки."
+        }
+        "{} de {} cm (sem perda seriam {}), {} fixações, {} cantos internos e {} externos." => {
+            "{} по {} см (без отходов было бы {}), {} креплений, {} внутренних углов и {} внешних."
+        }
+        "{}: teto inclinado, área medida na inclinação." => {
+            "{}: наклонный потолок, площадь измерена по наклону."
+        }
+        "Lista salva em {}" => "Список сохранён в {}",
+        "{} barra|{} barras" => "{} планка|{} планки|{} планок",
+        "{} tubo atravessa o teto|{} tubos atravessam o teto" => {
+            "{} труба проходит через потолок|{} трубы проходят через потолок|{} труб проходят через потолок"
+        }
         // The camera control panel.
         "Alto" => "Высоко",
         "Altura do olho" => "Высота глаз",

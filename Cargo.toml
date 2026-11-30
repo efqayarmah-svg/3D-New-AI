@@ -27,6 +27,7 @@ newera-render = { path = "crates/newera-render", version = "3.4.1" }
 newera-plugins = { path = "crates/newera-plugins", version = "3.4.1" }
 newera-joinery = { path = "crates/newera-joinery", version = "3.4.1" }
 newera-ergonomics = { path = "crates/newera-ergonomics", version = "3.4.1" }
+newera-quantities = { path = "crates/newera-quantities", version = "3.4.1" }
 newera-metal = { path = "crates/newera-metal", version = "3.4.1" }
 
 # External crates
