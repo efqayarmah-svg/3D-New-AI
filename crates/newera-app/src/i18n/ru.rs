@@ -961,6 +961,212 @@ pub(super) fn translation(pt: &str) -> Option<&'static str> {
         "NEWERA_LIBRARY e NEWERA_PLUGINS, ao abrir o programa, trocam essas pastas." => {
             "NEWERA_LIBRARY и NEWERA_PLUGINS при запуске программы заменяют эти папки."
         }
+        "Instalações" => "Инженерные сети",
+        "Quantitativos…" => "Ведомость объёмов…",
+        "Papel de parede" => "Обои",
+        "Nenhuma parede para revestir: marque os cômodos acima." => {
+            "Нет стен для оклейки: отметьте помещения выше."
+        }
+        "Salvar plano de corte (CSV)" => "Сохранить план раскроя (CSV)",
+        "Nenhum cômodo neste pavimento." => "На этом этаже нет помещений.",
+        "Rolo" => "Рулон",
+        "Estampa" => "Рисунок",
+        "Sem encaixe" => "Без подгонки",
+        "Encaixe reto" => "Прямая подгонка",
+        "Encaixe desencontrado" => "Подгонка со смещением",
+        "Rapport" => "Раппорт",
+        "Sobra para corte" => "Припуск на обрезку",
+        "Faixa livre sob o teto" => "Свободная полоса под потолком",
+        "Rolos de reserva" => "Запасные рулоны",
+        "Revestir atrás da marcenaria" => "Оклеивать за встроенной мебелью",
+        "Revestir entre os armários da cozinha" => "Оклеивать между кухонными шкафами",
+        "{} rolo|{} rolos" => "{} рулон|{} рулона|{} рулонов",
+        "{} m² de parede, {} m² de papel, {}% de perda." => {
+            "{} м² стен, {} м² обоев, {}% отходов."
+        }
+        "Sem perda nenhuma seriam {}." => "Совсем без отходов было бы {}.",
+        "Parede curva não medida: {} em {}" => "Кривая стена не измерена: {} в {}",
+        "Cômodo" => "Помещение",
+        "Parede" => "Стена",
+        "Faixas" => "Полосы",
+        "Plano de corte" => "План раскроя",
+        "Rolo {}: {} cm usados" => "Рулон {}: использовано {} см",
+        "da sobra" => "из остатка",
+        "Portas, janelas e marcenaria descontadas; os pedaços acima e abaixo das janelas saem das sobras dos rolos." => {
+            "Двери, окна и встроенная мебель вычтены; куски над и под окнами берутся из остатков рулонов."
+        }
+        "Plano de corte salvo em {}" => "План раскроя сохранён в {}",
+        "Parede norte" => "Северная стена",
+        "Parede leste" => "Восточная стена",
+        "Parede sul" => "Южная стена",
+        "Parede oeste" => "Западная стена",
+        // The stretch-ceiling tab.
+        "Teto tensionado" => "Натяжной потолок",
+        "Base com gancho para pendente ou plafon" => "Закладная с крюком под люстру или светильник",
+        "Filme" => "Полотно",
+        "Inserto de acabamento" => "Маскировочная вставка",
+        "Fixações do perfil" => "Крепёж профиля",
+        "Cantos internos" => "Внутренние углы",
+        "Cantos externos" => "Внешние углы",
+        "Passagens de tubo" => "Обводы труб",
+        "Largura do filme" => "Ширина полотна",
+        "Barra de perfil" => "Длина профиля",
+        "Rebaixo mínimo" => "Минимальный отступ",
+        "Nenhum teto para calcular: marque os cômodos acima." => {
+            "Нет потолков для расчёта: отметьте помещения выше."
+        }
+        "Salvar lista de compras (CSV)" => "Сохранить список покупок (CSV)",
+        "Perímetro" => "Периметр",
+        "Panos de filme" => "Полотна",
+        "Emendas" => "Швы",
+        "Rebaixo" => "Отступ",
+        "Altura final" => "Итоговая высота",
+        "Plataformas para as luminárias" => "Закладные под светильники",
+        "O rebaixo cresce onde há spots embutidos (7 cm) ou painéis (6 cm). Os panos seguem a direção com menos emendas." => {
+            "Отступ больше там, где есть встроенные споты (7 см) или панели (6 см). Полотна идут в направлении с наименьшим числом швов."
+        }
+        "Anel Ø {} cm para spot" => "Кольцо Ø {} см под спот",
+        "Base {}×{} cm para painel" => "Закладная {}×{} см под панель",
+        "Barras de perfil de {} cm" => "Профиль по {} см",
+        "{} m² de teto" => "{} м² потолка",
+        "{} m² de filme, {} m de emendas, {} m de perfil e inserto." => {
+            "{} м² полотна, {} м швов, {} м профиля и вставки."
+        }
+        "{} de {} cm (sem perda seriam {}), {} fixações, {} cantos internos e {} externos." => {
+            "{} по {} см (без отходов было бы {}), {} креплений, {} внутренних углов и {} внешних."
+        }
+        "{}: teto inclinado, área medida na inclinação." => {
+            "{}: наклонный потолок, площадь измерена по наклону."
+        }
+        "Lista salva em {}" => "Список сохранён в {}",
+        "{} barra|{} barras" => "{} планка|{} планки|{} планок",
+        "{} tubo atravessa o teto|{} tubos atravessam o teto" => {
+            "{} труба проходит через потолок|{} трубы проходят через потолок|{} труб проходят через потолок"
+        }
+        // The tiles tab.
+        "Pisos e azulejos" => "Плитка",
+        "Nada para revestir: marque os cômodos e o piso ou as paredes acima." => {
+            "Нечего облицовывать: отметьте помещения и пол или стены выше."
+        }
+        "m² por caixa" => "м² в коробке",
+        "Azulejo" => "Настенная плитка",
+        "Junta" => "Шов",
+        "Paginação" => "Раскладка",
+        "Reserva para quebras" => "Запас на бой",
+        "Revestir sob e atrás da marcenaria" => "Облицовывать под и за встроенной мебелью",
+        "Revestir sob e atrás da banheira" => "Облицовывать под и за ванной",
+        "Impermeabilizar as áreas molhadas" => "Гидроизолировать мокрые зоны",
+        "Superfície" => "Поверхность",
+        "Peças inteiras" => "Целые плитки",
+        "Recortes" => "Подрезка",
+        "Recortes saem das sobras de outras peças quando cabem. Sem piso sob a banheira e a marcenaria, sem azulejo atrás da banheira abaixo da borda: lá vai só a impermeabilização." => {
+            "Подрезка берётся из обрезков других плиток, если помещается. Под ванной и встроенной мебелью пола нет, за ванной ниже бортика плитки нет: там только гидроизоляция."
+        }
+        "Espaçadores" => "Крестики",
+        "Impermeabilização" => "Гидроизоляция",
+        "{}: {} m², {} inteiras e {} recortes: {} peças, {} com a reserva" => {
+            "{}: {} м², {} целых и {} подрезанных: {} плиток, {} с запасом"
+        }
+        "Argamassa: {} ({} kg). Rejunte: {} ({} kg). Espaçadores: cerca de {}." => {
+            "Клей: {} ({} кг). Затирка: {} ({} кг). Крестики: около {}."
+        }
+        "Impermeabilização: {} m²." => "Гидроизоляция: {} м².",
+        "Caixas de {} m²" => "Коробки по {} м²",
+        "Argamassa, sacos de {} kg" => "Клей, мешки по {} кг",
+        "Rejunte, embalagens de {} kg" => "Затирка, упаковки по {} кг",
+        "{} caixa|{} caixas" => "{} коробка|{} коробки|{} коробок",
+        "{} saco|{} sacos" => "{} мешок|{} мешка|{} мешков",
+        "{} embalagem|{} embalagens" => "{} упаковка|{} упаковки|{} упаковок",
+        // The curtains tab.
+        "Cortinas e persianas" => "Шторы и жалюзи",
+        "Nenhuma janela nos cômodos marcados." => "В отмеченных помещениях нет окон.",
+        "Varão de {} cm" => "Карниз {} см",
+        "Suportes do varão" => "Кронштейны карниза",
+        "Tecido da cortina" => "Ткань штор",
+        "Voal" => "Тюль",
+        "Fita franzidora" => "Шторная лента",
+        "Ganchos" => "Крючки",
+        "Persiana {} × {} cm" => "Жалюзи {} × {} см",
+        "franzido" => "сборка",
+        "Cortinas" => "Шторы",
+        "Persianas" => "Жалюзи",
+        "Varão" => "Карниз",
+        "No teto" => "На потолке",
+        "Acima da janela" => "Над окном",
+        "passa" => "выступ",
+        "Cortina até" => "Шторы до",
+        "O piso" => "Пола",
+        "Abaixo do peitoril" => "Ниже подоконника",
+        "Persiana sobre o vão" => "Жалюзи заходят на проём",
+        "{} janela|{} janelas" => "{} окно|{} окна|{} окон",
+        "Varões: {}; {} suportes." => "Карнизы: {}; {} кронштейнов.",
+        "Tecido: {} m de cortina, {} m de voal. Fita: {} m, {} ganchos." => {
+            "Ткань: {} м штор, {} м тюля. Лента: {} м, {} крючков."
+        }
+        "Persianas: {}." => "Жалюзи: {}.",
+        "Queda" => "Длина",
+        "Cortina" => "Штора",
+        "Persiana" => "Жалюзи",
+        "O varão passa da janela dos dois lados, sem passar da parede. Tecido mais largo que a queda é cortado no comprimento, como o voal; o mais estreito, em panos da altura, com barra e bainha." => {
+            "Карниз выходит за окно с обеих сторон, но не за стену. Ткань шире высоты кроится вдоль, как тюль; более узкая — полотнищами на высоту, с припусками на верх и низ."
+        }
+        // The door trim tab.
+        "Guarnições e batentes" => "Наличники и доборы",
+        "Nenhuma porta nos cômodos marcados." => "В отмеченных помещениях нет дверей.",
+        "Canto da guarnição" => "Углы наличника",
+        "Cortado a 45°" => "Запил под 45°",
+        "Travessa sobre os montantes" => "Верхняя планка на стойках",
+        "Recuo da guarnição" => "Отступ наличника",
+        "Profundidade do batente" => "Глубина коробки",
+        "Aumentos de batente" => "Доборы",
+        "Incluir vãos sem porta" => "Также проёмы без двери",
+        "{} porta|{} portas" => "{} дверь|{} двери|{} дверей",
+        "Guarnições: {} de {} cm." => "Наличники: {} по {} см.",
+        "Aumentos de batente de {} cm: {} de {} cm." => "Доборы {} см: {} по {} см.",
+        "Peça de {} cm maior que a barra: compre barras mais longas." => {
+            "Деталь {} см длиннее планки: купите планки длиннее."
+        }
+        "Vão" => "Проём",
+        "Lados" => "Стороны",
+        "Aumento" => "Добор",
+        "Cada lado da parede com um cômodo desenhado leva guarnição; o aumento de batente cobre o que a parede tem além do batente." => {
+            "Каждая сторона стены с нарисованным помещением получает наличник; добор закрывает то, на что стена толще коробки."
+        }
+        "Guarnições de {} cm" => "Наличники по {} см",
+        "Aumentos de batente de {} × {} cm" => "Доборы {} × {} см",
+        // The skirting tab.
+        "Rodapé" => "Плинтус",
+        "Nenhum rodapé para calcular: marque os cômodos acima." => {
+            "Нет плинтуса для расчёта: отметьте помещения выше."
+        }
+        "Sistema" => "Система",
+        "Com peças de encaixe" => "С фасонными элементами",
+        "Cortado a 45° e colado" => "Запил под 45° и клей",
+        "Barra de rodapé" => "Длина планки",
+        "Altura e espessura" => "Высота и толщина",
+        "Guarnição da porta" => "Наличник двери",
+        "Passar atrás da marcenaria" => "Вести за встроенной мебелью",
+        "{} m de rodapé" => "{} м плинтуса",
+        "{} de {} cm (sem perda seriam {})." => "{} по {} см (без отходов было бы {}).",
+        "Cantos internos: {}, externos: {}. Junções: {}, {} atrás de móveis." => {
+            "Внутренние углы: {}, внешние: {}. Стыки: {}, {} за мебелью."
+        }
+        "Terminais: {} esquerdos e {} direitos. Fixações: {}." => {
+            "Заглушки: {} левые и {} правые. Крепёж: {}."
+        }
+        "Tubos de cola: {}." => "Картриджи клея: {}.",
+        "Portas" => "Двери",
+        "Peças fixas" => "Встроенное",
+        "Junções" => "Стыки",
+        "O rodapé para nas guarnições das portas e nas peças fixas no piso (marcenaria, lava-louças, banheira, escada) e passa atrás dos móveis soltos, onde ficam as junções. Em vãos sem porta, contorna o requadro." => {
+            "Плинтус останавливается у наличников дверей и у неподвижных элементов на полу (встроенная мебель, посудомойка, ванна, лестница) и проходит за отдельно стоящей мебелью, где прячутся стыки. В проёме без двери он обходит откосы."
+        }
+        "Barras de rodapé de {} cm" => "Планки плинтуса по {} см",
+        "Conectores" => "Соединители",
+        "Terminais esquerdos" => "Левые заглушки",
+        "Terminais direitos" => "Правые заглушки",
+        "Fixações" => "Крепёж",
+        "Tubos de cola" => "Картриджи клея",
         // The camera control panel.
         "Alto" => "Высоко",
         "Altura do olho" => "Высота глаз",
