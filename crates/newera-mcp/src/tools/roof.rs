@@ -98,6 +98,86 @@ mod tests {
     use crate::tools::furniture::PlaceParams;
     use crate::tools::server;
 
+    /// `from=walls` with `kind=hip` roofs an L of walls: hips, a valley,
+    /// the walls fitted to it — one undo step; a skewed outline is refused,
+    /// and so are four corners that are not a rectangle.
+    #[test]
+    fn a_hip_roof_over_the_walls_of_an_l() {
+        let s = server();
+        let walls: CreateParams = serde_json::from_str(
+            r#"{"walls":[{"pts":[[0,0],[1000,0],[1000,400],[400,400],[400,1000],[0,1000]],"closed":true}]}"#,
+        )
+        .unwrap();
+        s.create(Parameters(walls)).unwrap();
+        let roof: CreateParams = serde_json::from_str(
+            r#"{"roofs":[{"from":"walls","kind":"hip","pitch":30,"skylights":[{"at":[700,100]}]}]}"#,
+        )
+        .unwrap();
+        let reply = s.create(Parameters(roof)).unwrap();
+        assert!(reply.contains("ids=f"), "{reply}");
+        let doc = s.document.read();
+        let home = doc.home();
+        let roof = home.furniture.iter().find(|f| f.is_group()).unwrap();
+        assert!(roof.children.len() >= 7, "{}", roof.children.len());
+        assert!(roof.children.iter().any(|c| c.name == "Claraboia"));
+        // Over the middle of a wing, the ridge: half the wing (plus half a
+        // wall) up the 30° slope above the 250 cm eaves.
+        let slope = 30.0_f64.to_radians().tan();
+        let ridge =
+            newera_core::roof_height_at(home, newera_core::Point2::new(700.0, 200.0), 5.0).unwrap();
+        assert!((ridge - (250.0 + slope * 205.0)).abs() < 3.0, "{ridge}");
+        assert!(
+            home.walls
+                .iter()
+                .all(|w| w.properties.contains_key(newera_core::ROOF_FIT_KEY))
+        );
+        drop(doc);
+        s.document.write().undo().unwrap();
+        assert!(s.document.read().home().furniture.is_empty());
+        let skew: CreateParams = serde_json::from_str(
+            r#"{"roofs":[{"pts":[[0,0],[1000,0],[1000,600],[500,300],[0,600]],"kind":"hip"}]}"#,
+        )
+        .unwrap();
+        assert!(
+            s.create(Parameters(skew))
+                .unwrap_err()
+                .message
+                .contains("shed")
+        );
+        // Four corners that are not a rectangle go by their shape too: a
+        // gable over them is refused, not built over another rectangle.
+        let kite: CreateParams = serde_json::from_str(
+            r#"{"roofs":[{"pts":[[0,0],[600,0],[300,200],[0,400]],"kind":"gable"}]}"#,
+        )
+        .unwrap();
+        let err = s.create(Parameters(kite)).unwrap_err().message;
+        assert!(err.contains("right angles"), "{err}");
+    }
+
+    /// Walls, a room and a roof over them in one call: the roof sees the
+    /// walls the call draws first, and one undo takes all of it back.
+    #[test]
+    fn a_roof_from_walls_drawn_in_the_same_call() {
+        let s = server();
+        let all: CreateParams = serde_json::from_str(
+            r#"{"walls":[{"pts":[[0,0],[600,0],[600,400],[0,400]],"closed":true}],
+                "rooms":[{"name":"Sala","at":[300,200]}],
+                "roofs":[{"from":"walls","kind":"hip"},{"from":"r5","kind":"shed","name":"Varanda"}]}"#,
+        )
+        .unwrap();
+        let reply = s.create(Parameters(all)).unwrap();
+        assert!(reply.contains("ids=w"), "{reply}");
+        let doc = s.document.read();
+        assert_eq!(
+            doc.home().furniture.iter().filter(|f| f.is_group()).count(),
+            2
+        );
+        drop(doc);
+        s.document.write().undo().unwrap();
+        let doc = s.document.read();
+        assert!(doc.home().walls.is_empty() && doc.home().furniture.is_empty());
+    }
+
     #[test]
     fn roofs_and_beams() {
         let s = server();

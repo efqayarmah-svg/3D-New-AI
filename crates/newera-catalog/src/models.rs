@@ -174,7 +174,22 @@ pub(crate) fn build(model: Model, piece: &Furniture, color: Rgb) -> Mesh {
             opening.is_some_and(|o| o.kind == OpeningKind::Window),
         ),
         Model::Passage => passage(&mut ctx),
-        Model::Stairs => stairs(&mut ctx, crate::stair_risers(piece.height)),
+        Model::Stairs => {
+            let spec = piece.stair_spec().unwrap_or_default();
+            if spec.shape == newera_core::StairShape::Straight {
+                stairs(&mut ctx, spec.riser_count(piece.height), spec.handrail);
+            } else {
+                shaped_stairs(
+                    &mut ctx,
+                    &spec.layout(piece.width, piece.depth, piece.height),
+                    spec.shape == newera_core::StairShape::Spiral,
+                );
+                // Already in the piece's frame and size, as the plan and the
+                // hole upstairs draw it: a spiral that turns less than a full
+                // circle must not be stretched to fill its box.
+                return ctx.m.into_mesh();
+            }
+        }
         Model::Plant => plant(&mut ctx),
         Model::Tree => tree(&mut ctx),
         Model::Lamp => lamp(&mut ctx),
@@ -1405,7 +1420,9 @@ fn passage(ctx: &mut Ctx) {
     ctx.cube([-w / 2.0, w / 2.0], [h - 2.0, h], [-d / 2.0, d / 2.0], trim);
 }
 
-fn stairs(ctx: &mut Ctx, steps: u32) {
+/// A straight flight of `steps` open treads between two sloped stringers,
+/// with a handrail on the `+x` side when `handrail`.
+fn stairs(ctx: &mut Ctx, steps: u32, handrail: bool) {
     let (w, d, h, c) = (ctx.w, ctx.d, ctx.h, ctx.c);
     let n = f64::from(steps.max(2));
     let rise = h / n;
@@ -1444,7 +1461,7 @@ fn stairs(ctx: &mut Ctx, steps: u32) {
     // piece's height allows, with a baluster every few steps.
     let rail = 90.0;
     let last = ((h - rail) / rise).floor() - 1.0;
-    if last >= 2.0 {
+    if handrail && last >= 2.0 {
         let metal = rgb(METAL);
         let x = [w / 2.0 - side / 2.0 - 1.5, w / 2.0 - side / 2.0 + 1.5];
         let z = |k: f64| d / 2.0 - (k + 0.5) * run;
@@ -1468,6 +1485,151 @@ fn stairs(ctx: &mut Ctx, steps: u32) {
             k += 3.0;
         }
     }
+}
+
+/// Height of a stair's handrail above the nosings, cm.
+const HANDRAIL: f64 = 90.0;
+
+/// An L, U or spiral stair from its layout: each step a block from just
+/// under the tread below it up to its own tread (a folded slab seen from
+/// the side), a spiral's thin treads around a column, and the handrail
+/// on posts along the outer side, as far up as the piece's height allows.
+fn shaped_stairs(ctx: &mut Ctx, layout: &newera_core::StairLayout, spiral: bool) {
+    let (h, c) = (ctx.h, ctx.c);
+    for (i, step) in layout.steps.iter().enumerate() {
+        let bottom = if spiral {
+            step.top - 5.0_f64.min(layout.riser * 0.6)
+        } else {
+            (step.top - layout.riser - 6.0).max(0.0)
+        };
+        let paint = if i % 2 == 0 { c } else { shade(c, 0.04) };
+        extrude(&mut ctx.m, &step.outline, [bottom, step.top], paint);
+    }
+    if spiral {
+        // The column at the center, from the floor to the top.
+        let radius = layout.steps.first().map_or(5.0, |s| {
+            // The nosing's inner end, whichever way the stair turns.
+            let [a, b] = s.nosing;
+            a.x.hypot(a.y).min(b.x.hypot(b.y)).max(3.0)
+        });
+        ctx.m.frustum(
+            [0.0, 0.0, 0.0],
+            Axis::Y,
+            h,
+            radius,
+            radius,
+            20,
+            shade(c, -0.15),
+        );
+    }
+    let metal = rgb(METAL);
+    // Half a bar below the top of the piece, so the rail never raises it.
+    let rail: Vec<[f64; 3]> = layout
+        .rail
+        .iter()
+        .filter(|(_, top)| top + HANDRAIL + 2.5 <= h)
+        .map(|(q, top)| [q.x, top + HANDRAIL, q.y])
+        .collect();
+    // Inside the outline, so the rail never widens the box: towards the
+    // column on a spiral, off the box's sides on the others.
+    let (hw, hd) = (ctx.w / 2.0 - 3.0, ctx.d / 2.0 - 3.0);
+    let inset = |q: [f64; 3]| {
+        if spiral {
+            let k = 1.0 - 3.0 / q[0].hypot(q[2]).max(3.0);
+            [q[0] * k, q[1], q[2] * k]
+        } else {
+            [
+                q[0].clamp(-hw.max(0.0), hw.max(0.0)),
+                q[1],
+                q[2].clamp(-hd.max(0.0), hd.max(0.0)),
+            ]
+        }
+    };
+    let rail: Vec<[f64; 3]> = rail.into_iter().map(inset).collect();
+    for pair in rail.windows(2) {
+        bar(&mut ctx.m, pair[0], pair[1], 4.0, metal);
+    }
+    for (i, top) in rail.iter().enumerate() {
+        if i % 3 == 0 || i + 1 == rail.len() {
+            let foot = [top[0], top[1] - HANDRAIL, top[2]];
+            bar(&mut ctx.m, foot, *top, 2.5, metal);
+        }
+    }
+}
+
+/// A plan outline (`x`, `y` in the piece's frame) raised from `y[0]` to
+/// `y[1]` cm, every face turned outward.
+fn extrude(m: &mut PaintedMesh, ring: &[newera_core::Point2], y: [f64; 2], color: Paint) {
+    if ring.len() < 3 || y[1] - y[0] < 1e-6 {
+        return;
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    let at = |q: newera_core::Point2, h: f64| [q.x as f32, h as f32, q.y as f32];
+    // Plan y becomes z, which mirrors the winding.
+    let ccw = newera_core::signed_area(ring) > 0.0;
+    for [a, b, c] in newera_core::triangulate(ring) {
+        let (a, b, c) = (ring[a], ring[b], ring[c]);
+        let (top, bottom) = if ccw {
+            (
+                [at(a, y[1]), at(c, y[1]), at(b, y[1])],
+                [at(a, y[0]), at(b, y[0]), at(c, y[0])],
+            )
+        } else {
+            (
+                [at(a, y[1]), at(b, y[1]), at(c, y[1])],
+                [at(a, y[0]), at(c, y[0]), at(b, y[0])],
+            )
+        };
+        m.polygon(&top, shade(color, 0.06));
+        m.polygon(&bottom, shade(color, -0.2));
+    }
+    let n = ring.len();
+    for i in 0..n {
+        let (p, q) = (ring[i], ring[(i + 1) % n]);
+        let quad = [at(p, y[0]), at(q, y[0]), at(q, y[1]), at(p, y[1])];
+        if ccw {
+            m.polygon(&[quad[3], quad[2], quad[1], quad[0]], color);
+        } else {
+            m.polygon(&quad, color);
+        }
+    }
+}
+
+/// A square bar `size` cm thick from `a` to `b` (mesh coordinates, cm).
+fn bar(m: &mut PaintedMesh, a: [f64; 3], b: [f64; 3], size: f64, color: Paint) {
+    let axis = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    let length = (axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]).sqrt();
+    if length < 1e-6 {
+        return;
+    }
+    let dir = axis.map(|v| v / length);
+    // A side across the bar: horizontal unless the bar is vertical.
+    let side = if dir[1].abs() > 0.99 {
+        [1.0, 0.0, 0.0]
+    } else {
+        let s = [-dir[2], 0.0, dir[0]];
+        let l = s[0].hypot(s[2]);
+        [s[0] / l, 0.0, s[2] / l]
+    };
+    // (side, axis, up) is right-handed like (x, y, z).
+    let up = [
+        side[1] * dir[2] - side[2] * dir[1],
+        side[2] * dir[0] - side[0] * dir[2],
+        side[0] * dir[1] - side[1] * dir[0],
+    ];
+    let r = size / 2.0;
+    #[allow(clippy::cast_possible_truncation)]
+    let ring = |o: [f64; 3]| {
+        [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]
+            .map(|(s, u)| [0, 1, 2].map(|k| (o[k] + r * (s * side[k] + u * up[k])) as f32))
+    };
+    let (lo, hi) = (ring(a), ring(b));
+    m.polygon(&[lo[3], lo[2], hi[2], hi[3]], color);
+    m.polygon(&[lo[1], lo[0], hi[0], hi[1]], color);
+    m.polygon(&[lo[2], lo[1], hi[1], hi[2]], color);
+    m.polygon(&[lo[0], lo[3], hi[3], hi[0]], color);
+    m.polygon(&[hi[3], hi[2], hi[1], hi[0]], color);
+    m.polygon(&[lo[0], lo[1], lo[2], lo[3]], color);
 }
 
 fn plant(ctx: &mut Ctx) {

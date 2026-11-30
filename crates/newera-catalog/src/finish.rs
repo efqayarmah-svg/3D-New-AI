@@ -88,6 +88,11 @@ impl PaintedMesh {
         });
     }
 
+    /// The mesh as drawn, already in the piece's frame and size.
+    pub(crate) fn into_mesh(self) -> Mesh {
+        self.0
+    }
+
     pub(crate) fn fit(mut self, width: f64, depth: f64, height: f64) -> Mesh {
         self.0.fit_to(width, depth, height);
         self.0

@@ -176,7 +176,7 @@ pub(crate) struct CreateParams {
     /// Free lines: annotations, arrows, electrical or plumbing runs.
     #[serde(default)]
     pub polylines: Vec<PolylineSpec>,
-    /// Pitched roofs over a rectangle, as one group of panels.
+    /// Pitched roofs, each one group of panels.
     #[serde(default)]
     pub roofs: Vec<RoofSpec>,
     /// Solids: outlines raised by `h` (slabs) or sections swept `a`→`b` (gables, ramps).
@@ -230,11 +230,11 @@ impl CreateParams {
 
 #[derive(Debug, Default, Clone, Copy, Deserialize, JsonSchema)]
 pub(crate) struct SkylightSpec {
-    /// Center on the plan, `[x,y]` cm.
+    /// Center `[x,y]` cm.
     pub at: Point2,
-    /// Size along the ridge, cm.
+    /// Along the eave, cm.
     pub w: Option<f64>,
-    /// Size across the ridge, cm.
+    /// Up the slope, cm.
     pub d: Option<f64>,
 }
 
@@ -379,30 +379,33 @@ fn solid(doc: &mut Document, spec: &SolidSpec) -> EditResult<newera_core::Furnit
 
 #[derive(Debug, Default, Deserialize, JsonSchema)]
 pub(crate) struct RoofSpec {
-    /// Rectangle corners in order; the ridge runs along pts[0]→pts[1].
+    /// Rectangle corners in order; the ridge runs along pts[0]→pts[1]. Or any outline.
+    #[serde(default)]
     pub pts: Vec<Point2>,
-    /// Default `gable` (steep = A-frame); `shed` rises from the pts[0]→pts[1] side.
-    #[schemars(extend("enum" = ["gable", "shed"]))]
+    /// Or `walls`, or rooms `r1 r2`; walls follow it.
+    pub from: Option<String>,
+    /// `gable` (default), `shed` (rises from pts[0]→pts[1] or the longest side), `hip`.
+    #[schemars(extend("enum" = ["gable", "shed", "hip"]))]
     pub kind: Option<String>,
-    /// Slope in degrees (default 30), unless `ridge_h` is given.
+    /// Slope degrees (default 30) unless `ridge_h`.
     pub pitch: Option<f64>,
-    /// Ridge (gable) or high side (shed) height above the floor, cm.
+    /// Rectangle: ridge or high-side height above the floor, cm.
     pub ridge_h: Option<f64>,
-    /// Eave height above the storey floor, cm (default 250).
+    /// Eave height cm (default 250; `from`: tallest wall).
     pub h: Option<f64>,
-    /// Eave and gable overhang, cm (default 30).
+    /// Eave and rake overhang cm (default 30).
     pub overhang: Option<f64>,
-    /// Panel thickness cm (default 12).
+    /// Thickness cm (default 12).
     pub t: Option<f64>,
-    /// Panel color `[r,g,b]`.
+    /// `[r,g,b]`.
     pub color: Option<[u8; 3]>,
-    /// Also close the gable ends with sloping walls.
+    /// Rectangle: add sloping gable walls. Outline: fit the storey's walls.
     #[serde(default)]
     pub gables: bool,
-    /// Glazed roof openings: center `at`, `w` along the ridge, `d` across, cm.
+    /// Glass openings.
     #[serde(default)]
     pub skylights: Vec<SkylightSpec>,
-    /// The roof group's name.
+    /// Group name.
     pub name: Option<String>,
 }
 
@@ -656,6 +659,15 @@ pub(crate) fn create(doc: &mut Document, params: CreateParams) -> EditResult<Cre
     }
 
     for spec in params.roofs {
+        let hip = spec.kind.as_deref() == Some("hip");
+        if hip || spec.from.is_some() || !rectangle(&spec.pts) {
+            // It reads the walls and rooms this same call draws first.
+            let base = Command::preview(doc.home(), &commands).map_err(core)?;
+            let (id, made) = outline_roof(doc, &base, &spec)?;
+            ids.push(id.to_string());
+            commands.extend(made);
+            continue;
+        }
         let (roof, gables) = roof(doc, &spec)?;
         for wall in gables {
             ids.push(wall.id.to_string());
@@ -788,17 +800,14 @@ pub(crate) struct UpdateSpec {
     /// Furniture mirrored left to right.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mirror: Option<bool>,
-    /// Face that stays put on a resize: `back`, `front`, `left`, `right`
-    /// (as the piece faces), `bottom`, `top`, or `+x`, `-x`, `+y`, `-y`;
-    /// default the center.
+    /// Face kept on a resize: `back`, `front`, `left`, `right` (as it
+    /// faces), `bottom`, `top`, `+x`, `-x`, `+y`, `-y`; default center.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub anchor: Option<String>,
-    /// On a group resize, the parts that take the change; the others keep
-    /// their size.
+    /// Group resize: the parts that stretch; others keep size.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stretch: Option<Vec<String>>,
-    /// Plan layer: `lighting`, `appliances`, `joinery` or `none`; empty
-    /// restores its own.
+    /// Plan layer: `lighting`, `appliances`, `joinery` or `none`; empty: its own.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub layer: Option<String>,
     /// Show or hide the element.
@@ -820,6 +829,9 @@ pub(crate) struct UpdateSpec {
     /// Clear gap between a railing's bars, cm.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gap: Option<f64>,
+    /// As `place`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stair: Option<String>,
     /// Furniture: `true` built-in (not a lock), `false` free-standing; `""`
     /// the name decides.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -984,6 +996,7 @@ pub(crate) fn update(doc: &mut Document, items: Vec<UpdateSpec>) -> EditResult<U
                 "into",
                 "glass",
                 "gap",
+                "stair",
                 "fixed",
                 "level",
                 "light",
@@ -1257,6 +1270,10 @@ pub(crate) fn update(doc: &mut Document, items: Vec<UpdateSpec>) -> EditResult<U
                 if let Some(gap) = spec.gap {
                     f.properties
                         .insert(newera_core::guard::GAP_KEY.into(), gap.to_string());
+                }
+                if let Some(stair) = &spec.stair {
+                    let stair = StairSpec::parse(stair)?;
+                    apply_stair(&mut f, &stair, spec.w.is_some() || spec.d.is_some())?;
                 }
                 match &spec.fixed {
                     Some(Fixed::Declared(fixed)) => {
@@ -2062,6 +2079,85 @@ mod tests {
         );
     }
 
+    /// `place` with `stair` sizes the box for the steps and climbs to the
+    /// storey's rise; `update` turns its shape, and `stair` on another piece
+    /// is refused.
+    #[test]
+    fn stairs_are_placed_and_turned_by_their_parameters() {
+        let mut doc = Document::default();
+        let ids = place(
+            &mut doc,
+            vec![
+                serde_json::from_value(serde_json::json!({
+                    "cat": "stairs", "at": [0, 0], "stair": "l left going=28"
+                }))
+                .unwrap(),
+            ],
+        )
+        .unwrap();
+        let f = doc.home().furniture[0].clone();
+        assert_eq!(f.catalog, "stairs-l");
+        assert_eq!(f.name, "Escada em L");
+        // 250 cm storey + 12 cm slab: 15 risers of 17.5 cm.
+        assert!((f.height - 262.0).abs() < 1e-9, "{}", f.height);
+        let out = crate::compact::piece(doc.home(), &[], &f);
+        assert_eq!(out["stair"]["shape"], "l");
+        assert_eq!(out["stair"]["n"], 15);
+        assert_eq!(out["stair"]["left"], true);
+        update(
+            &mut doc,
+            vec![
+                serde_json::from_value(serde_json::json!({"id": ids[0], "stair": "spiral"}))
+                    .unwrap(),
+            ],
+        )
+        .unwrap();
+        let f = &doc.home().furniture[0];
+        assert_eq!(f.catalog, "stairs-spiral");
+        assert_eq!(f.width, f.depth, "a spiral is round");
+        assert!(f.stair.as_ref().unwrap().left, "keeps its turn");
+        let err = place(
+            &mut doc,
+            vec![
+                serde_json::from_value(serde_json::json!({"cat": "sofa-2", "stair": "u"})).unwrap(),
+            ],
+        )
+        .unwrap_err();
+        assert!(err.contains("catalog stairs"), "{err}");
+        assert!(
+            StairSpec::parse("l going=x")
+                .unwrap_err()
+                .contains("cm from")
+        );
+        assert!(
+            StairSpec::parse("n=100000000")
+                .unwrap_err()
+                .contains("2 to 60")
+        );
+        assert!(
+            StairSpec::parse("w=1e400")
+                .unwrap_err()
+                .contains("30 to 400")
+        );
+        assert!(StairSpec::parse("col=NaN").is_err());
+        let all = StairSpec::parse("straight right landing rail n=16 landing=120 col=16").unwrap();
+        assert_eq!(
+            (all.left, all.winders, all.rail, all.landing, all.col),
+            (
+                Some(false),
+                Some(false),
+                Some(true),
+                Some(120.0),
+                Some(16.0)
+            )
+        );
+        assert!(
+            StairSpec::parse("u tall=3")
+                .unwrap_err()
+                .contains("unknown")
+        );
+    }
+
     #[test]
     fn a_plan_typed_in_metres_is_pointed_out() {
         let mut doc = Document::default();
@@ -2466,6 +2562,8 @@ pub(crate) struct PlaceSpec {
     pub glass: Option<String>,
     /// Clear gap between a railing's bars, cm.
     pub gap: Option<f64>,
+    /// `stairs*` steps: `straight|l|u|spiral left|right winders|landing rail|norail n=16 going=28 w=90 landing=120 col=16` (cm); h: storey rise.
+    pub stair: Option<String>,
     /// Doors: a point `[x,y]` on the side the leaf swings into (e.g. inside the bathroom).
     pub into: Option<Point2>,
     /// With `cat:"beam"`: end points `[x,y,z]` cm (z above the storey floor);
@@ -2475,6 +2573,114 @@ pub(crate) struct PlaceSpec {
     pub b: Option<[f64; 3]>,
     /// Light it gives (fixtures come with theirs).
     pub light: Option<LightSpec>,
+}
+
+/// Steps of a catalog stair, read from words like `l left n=16 going=28`.
+#[derive(Debug, Default, Clone)]
+pub(crate) struct StairSpec {
+    pub shape: Option<String>,
+    pub n: Option<u32>,
+    pub going: Option<f64>,
+    pub w: Option<f64>,
+    pub left: Option<bool>,
+    pub landing: Option<f64>,
+    pub winders: Option<bool>,
+    pub col: Option<f64>,
+    pub rail: Option<bool>,
+}
+
+impl StairSpec {
+    /// Reads `straight|l|u|spiral`, `left`/`right`, `winders`/`landing`,
+    /// `rail`/`norail` and `n=`, `going=`, `w=`, `landing=`, `col=` (cm).
+    pub(crate) fn parse(text: &str) -> EditResult<Self> {
+        let mut spec = Self::default();
+        for word in text.split([' ', ',']).filter(|w| !w.is_empty()) {
+            let word = word.to_ascii_lowercase();
+            // Every length in a range a stair can have, in cm.
+            let number = |v: &str, range: std::ops::RangeInclusive<f64>| {
+                v.parse::<f64>()
+                    .ok()
+                    .filter(|x| range.contains(x))
+                    .ok_or_else(|| {
+                        format!(
+                            "stair: `{word}` needs cm from {} to {}",
+                            range.start(),
+                            range.end()
+                        )
+                    })
+            };
+            match word.split_once('=') {
+                Some(("n", v)) => {
+                    spec.n = Some(
+                        v.parse()
+                            .ok()
+                            .filter(|n| (2..=60).contains(n))
+                            .ok_or_else(|| format!("stair: `{word}`: n is 2 to 60 risers"))?,
+                    );
+                }
+                Some(("going", v)) => spec.going = Some(number(v, 10.0..=60.0)?),
+                Some(("w", v)) => spec.w = Some(number(v, 30.0..=400.0)?),
+                Some(("landing", v)) => spec.landing = Some(number(v, 0.0..=1000.0)?),
+                Some(("col", v)) => spec.col = Some(number(v, 1.0..=100.0)?),
+                Some(_) => return Err(format!("stair: unknown `{word}`")),
+                None => match word.as_str() {
+                    "left" | "right" => spec.left = Some(word == "left"),
+                    "winders" => spec.winders = Some(true),
+                    "landing" => spec.winders = Some(false),
+                    "rail" | "norail" => spec.rail = Some(word == "rail"),
+                    shape => spec.shape = Some(shape.to_owned()),
+                },
+            }
+        }
+        Ok(spec)
+    }
+}
+
+/// Applies a stair spec to a catalog stair: its parameters, its catalog id
+/// (the shape's) and, unless `w` or `d` were given, a box that fits them.
+pub(crate) fn apply_stair(
+    piece: &mut newera_core::Furniture,
+    spec: &StairSpec,
+    sized: bool,
+) -> EditResult<()> {
+    let mut stair = piece.stair_spec().ok_or_else(|| {
+        format!(
+            "`stair` is for catalog stairs (stairs, stairs-l, stairs-u, stairs-spiral); {} is not one",
+            piece.catalog
+        )
+    })?;
+    if let Some(raw) = &spec.shape {
+        let shape = newera_core::StairShape::parse(raw)
+            .ok_or_else(|| format!("stair.shape: straight, l, u or spiral (not {raw})"))?;
+        if shape != stair.shape {
+            let old = newera_catalog::find(&piece.catalog).map(|i| i.name);
+            if old.is_some_and(|name| name == piece.name)
+                && let Some(item) = newera_catalog::find(shape.catalog())
+            {
+                item.name.clone_into(&mut piece.name);
+            }
+            let keep = (stair.left, stair.handrail);
+            stair = newera_core::Stair::for_catalog(shape.catalog());
+            (stair.left, stair.handrail) = keep;
+        }
+    }
+    stair.risers = spec.n.unwrap_or(stair.risers);
+    stair.flight = spec.w.map_or(stair.flight, |w| w.max(30.0));
+    stair.left = spec.left.unwrap_or(stair.left);
+    stair.landing = spec.landing.map_or(stair.landing, |l| l.max(0.0));
+    stair.winders = spec.winders.unwrap_or(stair.winders);
+    stair.column = spec.col.map_or(stair.column, |c| c.max(1.0));
+    stair.handrail = spec.rail.unwrap_or(stair.handrail);
+    if spec.going.is_some_and(|g| !(10.0..=60.0).contains(&g)) {
+        return Err("stair.going: 10 to 60 cm".into());
+    }
+    if sized {
+        piece.catalog = stair.shape.catalog().into();
+        piece.stair = Some(stair);
+    } else {
+        piece.refit_stair(stair, spec.going);
+    }
+    Ok(())
 }
 
 /// A piece's light, photometric.
@@ -2625,6 +2831,91 @@ fn beam(
     }
     piece.elevation = center[2] - h / 2.0;
     Ok(piece)
+}
+
+/// Whether four points are the corners of a rectangle, in order (every
+/// corner square within about half a degree): only those take the
+/// rectangle roof, any other outline is roofed — or refused — by its shape.
+fn rectangle(pts: &[Point2]) -> bool {
+    if pts.len() != 4 {
+        return false;
+    }
+    (0..4).all(|i| {
+        let (a, b, c) = (pts[i], pts[(i + 1) % 4], pts[(i + 2) % 4]);
+        let (u, v) = ((b.x - a.x, b.y - a.y), (c.x - b.x, c.y - b.y));
+        let (lu, lv) = (u.0.hypot(u.1), v.0.hypot(v.1));
+        lu > 1e-6 && lv > 1e-6 && (u.0 * v.0 + u.1 * v.1).abs() <= 0.01 * lu * lv
+    })
+}
+
+/// A roof over any outline — `pts`, this storey's walls or some rooms —
+/// with hips, gables or one slope, and the commands that make the walls
+/// follow it (always with `from`; with `pts` when `gables`).
+fn outline_roof(
+    doc: &mut Document,
+    base: &newera_core::Home,
+    spec: &RoofSpec,
+) -> EditResult<(newera_core::FurnitureId, Vec<Command>)> {
+    let home = base;
+    let level = home.current_level();
+    let outline = match spec.from.as_deref().map(str::trim) {
+        None => spec.pts.clone(),
+        Some("walls") => newera_core::walls_outline(home, level)
+            .ok_or("no walls on this storey to put a roof over")?,
+        Some(list) => {
+            let mut rooms = Vec::new();
+            for raw in list.split([' ', ',']).filter(|r| !r.is_empty()) {
+                let id: newera_core::RoomId = raw
+                    .parse()
+                    .map_err(|_| format!("from: `walls` or room ids like `r1 r2` (not {raw})"))?;
+                rooms.push(home.room(id).ok_or_else(|| format!("{raw} not found"))?);
+            }
+            newera_core::rooms_outline(&rooms).ok_or("those rooms have no outline")?
+        }
+    };
+    let kind = match spec.kind.as_deref().unwrap_or("gable") {
+        "hip" => newera_core::RoofKind::Hip,
+        "gable" | "a-frame" => newera_core::RoofKind::Gable,
+        "shed" => newera_core::RoofKind::Shed,
+        other => return Err(format!("unknown roof kind `{other}` (gable, shed, hip)")),
+    };
+    let eave = spec.h.unwrap_or_else(|| {
+        home.walls
+            .iter()
+            .filter(|w| home.resolve_level(w.level) == level)
+            .map(|w| w.height)
+            .reduce(f64::max)
+            .unwrap_or(Wall::DEFAULT_HEIGHT)
+    });
+    let params = newera_core::RoofParams {
+        kind,
+        pitch: spec.pitch.unwrap_or(30.0).clamp(1.0, 85.0),
+        overhang: spec.overhang.unwrap_or(30.0).max(0.0),
+        thickness: spec.t.unwrap_or(12.0).max(1.0),
+        eave,
+        color: spec.color.unwrap_or([150, 75, 55]),
+        skylights: spec
+            .skylights
+            .iter()
+            .map(|s| newera_core::Skylight {
+                at: s.at,
+                w: s.w.unwrap_or(80.0),
+                d: s.d.unwrap_or(100.0),
+            })
+            .collect(),
+        name: spec.name.clone().unwrap_or_else(|| "Telhado".into()),
+    };
+    if spec.ridge_h.is_some() {
+        return Err("ridge_h is for a rectangle roof; give pitch".into());
+    }
+    newera_core::roof_commands(
+        doc,
+        base,
+        &outline,
+        &params,
+        spec.from.is_some() || spec.gables,
+    )
+    .map_err(|e| e.to_string())
 }
 
 /// A pitched roof over a rectangle: a group of sloping panels, plus gable
@@ -3223,6 +3514,13 @@ pub(crate) fn place_noting(doc: &mut Document, items: Vec<PlaceSpec>) -> EditRes
             piece
                 .properties
                 .insert(newera_core::guard::GAP_KEY.into(), gap.to_string());
+        }
+        if let Some(stair) = &spec.stair {
+            if spec.h.is_none() {
+                piece.height = newera_core::stair_rise(doc.home(), doc.home().current_level());
+            }
+            let stair = StairSpec::parse(stair)?;
+            apply_stair(&mut piece, &stair, spec.w.is_some() || spec.d.is_some())?;
         }
         if spec.angle.is_some() && spec.facing.is_some() {
             return Err("give `angle` or `facing`, not both".into());

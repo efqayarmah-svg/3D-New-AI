@@ -3616,6 +3616,163 @@ fn translations(pt: &str) -> Option<[&'static str; 4]> {
             "Direction ({})",
             "Напрямок ({})",
         ],
+        "Escada" => ["Stair", "Escalera", "Escalier", "Сходи"],
+        "Forma" => ["Shape", "Forma", "Forme", "Форма"],
+        "Reta" => ["Straight", "Recta", "Droit", "Прямі"],
+        "Em L" => ["L-shaped", "En L", "En L", "Г-подібні"],
+        "Em U" => ["U-shaped", "En U", "En U", "П-подібні"],
+        "Caracol" => ["Spiral", "De caracol", "Hélicoïdal", "Гвинтові"],
+        "Espelhos" => ["Risers", "Contrahuellas", "Contremarches", "Підступенки"],
+        "Automático" => ["Automatic", "Automático", "Automatique", "Автоматично"],
+        "Piso do degrau" => ["Going", "Huella", "Giron", "Проступ"],
+        "Largura do lance" => [
+            "Flight width",
+            "Ancho del tramo",
+            "Largeur de la volée",
+            "Ширина маршу",
+        ],
+        "Degraus em leque" => [
+            "Winders",
+            "Peldaños compensados",
+            "Marches balancées",
+            "Забіжні сходинки",
+        ],
+        "Patamar" => ["Landing", "Descansillo", "Palier", "Сходовий майданчик"],
+        "Coluna" => ["Column", "Columna", "Noyau", "Стояк"],
+        "Virar à esquerda" => [
+            "Turn left",
+            "Girar a la izquierda",
+            "Tourner à gauche",
+            "Поворот ліворуч",
+        ],
+        "Corrimão" => ["Handrail", "Pasamanos", "Main courante", "Поручень"],
+        "Espelho {} · piso {} · 2E+P {}" => [
+            "Riser {} · going {} · 2R+G {}",
+            "Contrahuella {} · huella {} · 2C+H {}",
+            "Hauteur {} · giron {} · 2H+G {}",
+            "Підступ {} · проступ {} · 2h+b {}",
+        ],
+        "Fora da faixa confortável: espelho até 18 cm, piso de 25 cm ou mais, 2E+P de 60 a 66 cm." => {
+            [
+                "Outside the comfortable range: risers up to 18 cm, goings of 25 cm or more, 2R+G from 60 to 66 cm.",
+                "Fuera del rango cómodo: contrahuellas de hasta 18 cm, huellas de 25 cm o más, 2C+H de 60 a 66 cm.",
+                "Hors de la plage confortable : hauteur jusqu'à 18 cm, giron de 25 cm ou plus, 2H+G de 60 à 66 cm.",
+                "Поза зручним діапазоном: підступ до 18 см, проступ від 25 см, 2h+b від 60 до 66 см.",
+            ]
+        }
+        "Escada em L" => [
+            "L-shaped stair",
+            "Escalera en L",
+            "Escalier en L",
+            "Г-подібні сходи",
+        ],
+        "Escada em U" => [
+            "U-shaped stair",
+            "Escalera en U",
+            "Escalier en U",
+            "П-подібні сходи",
+        ],
+        "Escada caracol" => [
+            "Spiral stair",
+            "Escalera de caracol",
+            "Escalier hélicoïdal",
+            "Гвинтові сходи",
+        ],
+        "Gerar telhado" => [
+            "Generate roof",
+            "Generar tejado",
+            "Générer la toiture",
+            "Створити дах",
+        ],
+        "Gerar telhado…" => [
+            "Generate roof…",
+            "Generar tejado…",
+            "Générer la toiture…",
+            "Створити дах…",
+        ],
+        "Sobre" => ["Over", "Sobre", "Sur", "Над"],
+        "As paredes do pavimento" => [
+            "The storey's walls",
+            "Los muros de la planta",
+            "Les murs de l'étage",
+            "Стіни поверху",
+        ],
+        "Os cômodos selecionados" => [
+            "The selected rooms",
+            "Las estancias seleccionadas",
+            "Les pièces sélectionnées",
+            "Вибрані приміщення",
+        ],
+        "Quatro águas" => ["Hip", "A cuatro aguas", "À quatre pans", "Чотирисхилий"],
+        "Duas águas" => ["Gable", "A dos aguas", "À deux pans", "Двосхилий"],
+        "Uma água" => ["Shed", "A un agua", "Monopente", "Односхилий"],
+        "Beiral" => ["Overhang", "Alero", "Débord", "Звис"],
+        "Altura do beiral" => [
+            "Eave height",
+            "Altura del alero",
+            "Hauteur de l'égout",
+            "Висота карниза",
+        ],
+        "As paredes passam a seguir o telhado. Contornos com ângulos retos ou convexos." => [
+            "The walls then follow the roof. Outlines with right angles, or convex ones.",
+            "Los muros pasan a seguir el tejado. Contornos con ángulos rectos o convexos.",
+            "Les murs suivent ensuite la toiture. Contours à angles droits ou convexes.",
+            "Стіни підлаштуються під дах. Контури з прямими кутами або опуклі.",
+        ],
+        "Não há paredes nem cômodos para cobrir com um telhado." => [
+            "There are no walls or rooms to put a roof over.",
+            "No hay muros ni estancias que cubrir con un tejado.",
+            "Il n'y a ni murs ni pièces à couvrir d'une toiture.",
+            "Немає стін чи приміщень, які можна накрити дахом.",
+        ],
+        "O contorno precisa de pelo menos 3 cantos em volta de uma área." => [
+            "The outline needs at least 3 corners around an area.",
+            "El contorno necesita al menos 3 esquinas alrededor de un área.",
+            "Le contour doit avoir au moins 3 angles autour d'une surface.",
+            "Контур потребує щонайменше 3 кутів навколо площі.",
+        ],
+        "Um telhado de duas águas precisa de um contorno com ângulos retos; use quatro águas ou uma água." => {
+            [
+                "A gable roof needs an outline with right angles; use hip or shed.",
+                "Un tejado a dos aguas necesita un contorno con ángulos rectos; usa cuatro aguas o un agua.",
+                "Une toiture à deux pans demande un contour à angles droits ; utilisez quatre pans ou monopente.",
+                "Двосхилий дах потребує контуру з прямими кутами; оберіть чотирисхилий або односхилий.",
+            ]
+        }
+        "Este contorno não tem ângulos retos nem é convexo; use uma água, ou vários telhados." => {
+            [
+                "This outline has no right angles and is not convex; use shed, or several roofs.",
+                "Este contorno no tiene ángulos rectos ni es convexo; usa un agua, o varios tejados.",
+                "Ce contour n'a ni angles droits ni forme convexe ; utilisez monopente, ou plusieurs toitures.",
+                "Цей контур не має прямих кутів і не опуклий; оберіть односхилий дах або кілька дахів.",
+            ]
+        }
+        "O contorno não deixou nenhuma água de telhado." => [
+            "The outline left no roof face.",
+            "El contorno no dejó ningún faldón.",
+            "Le contour n'a laissé aucun pan de toiture.",
+            "Контур не залишив жодного схилу даху.",
+        ],
+        "Não foi possível gerar o telhado: {}" => [
+            "Could not generate the roof: {}",
+            "No se pudo generar el tejado: {}",
+            "Impossible de générer la toiture : {}",
+            "Не вдалося створити дах: {}",
+        ],
+        "O beiral fecha um recorte do contorno (os beirais se cruzariam); use um beiral menor." => {
+            [
+                "The overhang closes a notch of the outline (the eaves would cross); use a smaller overhang.",
+                "El alero cierra un entrante del contorno (los aleros se cruzarían); usa un alero menor.",
+                "Le débord referme un retrait du contour (les égouts se croiseraient) ; réduisez le débord.",
+                "Звис закриває виїмку контуру (карнизи перетнулися б); зменште звис.",
+            ]
+        }
+        "DXF para CAD (camadas, cm)…" => [
+            "DXF for CAD (layers, cm)…",
+            "DXF para CAD (capas, cm)…",
+            "DXF pour la CAO (calques, cm)…",
+            "DXF для CAD (шари, см)…",
+        ],
         _ => return None,
     })
 }

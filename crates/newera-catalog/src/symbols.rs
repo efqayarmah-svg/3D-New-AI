@@ -392,6 +392,107 @@ fn point_symbol(s: &mut Sym, symbol: crate::PointSymbol, size: f64) {
     }
 }
 
+/// A stair on the plan, as drawn by hand: its outline, a line at every
+/// nosing (dashed above the plan cut, [`newera_core::STAIR_CUT`]), a break
+/// line where the cut crosses the flight, and the walking line from a
+/// circle at the first step to an arrow at the top.
+fn stair_symbol(s: &mut Sym, layout: &newera_core::StairLayout) {
+    let pts = |ring: &[newera_core::Point2]| ring.iter().map(|q| (q.x, q.y)).collect::<Vec<_>>();
+    s.fill(pts(&layout.outline), false);
+    s.line(pts(&layout.outline), true, true);
+    let cut = layout
+        .steps
+        .iter()
+        .position(|step| step.top > newera_core::STAIR_CUT);
+    for (k, step) in layout.steps.iter().enumerate().skip(1) {
+        let nosing = vec![
+            (step.nosing[0].x, step.nosing[0].y),
+            (step.nosing[1].x, step.nosing[1].y),
+        ];
+        if cut.is_some_and(|c| k > c) {
+            dashes(s, &nosing);
+        } else {
+            s.line(nosing, false, false);
+        }
+    }
+    // The break line: across the step the cut passes, corner to corner,
+    // with a zigzag in the middle.
+    if let Some(c) = cut.filter(|c| c + 1 < layout.steps.len() && *c > 0) {
+        let (a, b) = (layout.steps[c].nosing[0], layout.steps[c + 1].nosing[1]);
+        let (mx, my) = (f64::midpoint(a.x, b.x), f64::midpoint(a.y, b.y));
+        let (dx, dy) = (b.x - a.x, b.y - a.y);
+        let len = dx.hypot(dy).max(1e-9);
+        let (ux, uy) = (dx / len, dy / len);
+        let z = (len * 0.06).clamp(3.0, 8.0);
+        s.line(
+            vec![
+                (a.x, a.y),
+                (mx - ux * z, my - uy * z),
+                (mx - uy * z, my + ux * z),
+                (mx + uy * z, my - ux * z),
+                (mx + ux * z, my + uy * z),
+                (b.x, b.y),
+            ],
+            false,
+            true,
+        );
+    }
+    let walk = pts(&layout.walk);
+    if walk.len() >= 2 {
+        let first = walk[0];
+        let tail = walk[walk.len() - 2];
+        let tip = walk[walk.len() - 1];
+        let r = (layout.going * 0.15).clamp(2.0, 5.0);
+        // The circle sits on the first tread, half a going in.
+        let (fx, fy) = (walk[1].0 - first.0, walk[1].1 - first.1);
+        let fl = fx.hypot(fy).max(1e-9);
+        let start = (
+            first.0 + fx / fl * layout.going / 2.0,
+            first.1 + fy / fl * layout.going / 2.0,
+        );
+        s.line(
+            ellipse(start.0, start.1, r, r, 0.0, std::f64::consts::TAU, 12),
+            true,
+            false,
+        );
+        let mut line = walk.clone();
+        line[0] = start;
+        s.line(line, false, true);
+        let (dx, dy) = (tip.0 - tail.0, tip.1 - tail.1);
+        let len = dx.hypot(dy).max(1e-9);
+        let (ux, uy) = (dx / len, dy / len);
+        let head = (layout.going * 0.6).clamp(8.0, 20.0);
+        s.line(
+            vec![
+                (
+                    tip.0 - ux * head - uy * head * 0.5,
+                    tip.1 - uy * head + ux * head * 0.5,
+                ),
+                tip,
+                (
+                    tip.0 - ux * head + uy * head * 0.5,
+                    tip.1 - uy * head - ux * head * 0.5,
+                ),
+            ],
+            false,
+            true,
+        );
+    }
+}
+
+/// A dashed line from `points[0]` to `points[1]`: 8 cm dashes, 5 cm gaps.
+fn dashes(s: &mut Sym, points: &[(f64, f64)]) {
+    let (a, b) = (points[0], points[1]);
+    let len = (b.0 - a.0).hypot(b.1 - a.1);
+    let mut t = 0.0;
+    while t < len {
+        let e = (t + 8.0).min(len);
+        let at = |d: f64| (a.0 + (b.0 - a.0) * d / len, a.1 + (b.1 - a.1) * d / len);
+        s.line(vec![at(t), at(e)], false, false);
+        t = e + 5.0;
+    }
+}
+
 /// Plan symbol of a piece at its size, in its local frame.
 pub fn plan_symbol(piece: &Furniture) -> Vec<SymbolShape> {
     let (w, d) = (piece.width, piece.depth);
@@ -500,6 +601,15 @@ pub fn plan_symbol(piece: &Furniture) -> Vec<SymbolShape> {
         return s.shapes;
     }
 
+    if model == Model::Stairs {
+        // Its own outline only: an L leaves its empty corner empty.
+        let layout = piece
+            .stair_spec()
+            .unwrap_or_default()
+            .layout(w, d, piece.height);
+        stair_symbol(&mut s, &layout);
+        return s.shapes;
+    }
     if let Model::Point(symbol) = model {
         point_symbol(&mut s, symbol, w.max(d));
         return s.shapes;
@@ -736,25 +846,6 @@ pub fn plan_symbol(piece: &Furniture) -> Vec<SymbolShape> {
                 ellipse(hw - 20.0, 0.0, 2.5, 2.5, 0.0, std::f64::consts::TAU, 12),
                 true,
                 false,
-            );
-        }
-        Model::Stairs => {
-            let n = crate::stair_risers(piece.height);
-            let run = d / f64::from(n);
-            for i in 1..n {
-                let y = hd - f64::from(i) * run;
-                s.line(vec![(-hw, y), (hw, y)], false, false);
-            }
-            // Arrow pointing up the stairs (towards -y).
-            s.line(vec![(0.0, hd - run / 2.0), (0.0, -hd + run)], false, true);
-            s.line(
-                vec![
-                    (-w * 0.15, -hd + run + w * 0.15),
-                    (0.0, -hd + run),
-                    (w * 0.15, -hd + run + w * 0.15),
-                ],
-                false,
-                true,
             );
         }
         Model::Plant | Model::Tree => {

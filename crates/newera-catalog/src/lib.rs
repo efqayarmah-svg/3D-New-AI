@@ -115,10 +115,7 @@ impl Category {
 /// 1.31 m has 8 of 16.4 — not sixteen of 8 cm, as when the count was fixed.
 #[must_use]
 pub fn stair_risers(height: f64) -> u32 {
-    // At least 2, and a count any height a plan can hold fits in.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let n = (height / 18.0).ceil().clamp(2.0, f64::from(u32::MAX)) as u32;
-    n
+    newera_core::stair_risers(height)
 }
 
 /// Which procedural generator builds an item, with its style parameters.
@@ -171,7 +168,8 @@ pub enum Model {
         panes: u8,
     },
     Passage,
-    /// A straight flight; its risers follow its height ([`stair_risers`]).
+    /// A flight of stairs — straight, L, U or spiral, as its
+    /// [`newera_core::Stair`] says; its risers follow its height.
     Stairs,
     Plant,
     Tree,
@@ -1190,6 +1188,33 @@ pub static CATALOG: &[CatalogItem] = &[
         "stairs staircase escada",
     ),
     item(
+        "stairs-l",
+        "Escada em L",
+        C::Structure,
+        [286.0, 314.0, 280.0],
+        WOOD,
+        Model::Stairs,
+        "stairs staircase escada l quarter landing patamar winders leque",
+    ),
+    item(
+        "stairs-u",
+        "Escada em U",
+        C::Structure,
+        [190.0, 314.0, 280.0],
+        WOOD,
+        Model::Stairs,
+        "stairs staircase escada u half landing patamar",
+    ),
+    item(
+        "stairs-spiral",
+        "Escada caracol",
+        C::Structure,
+        [156.0, 156.0, 280.0],
+        WOOD,
+        Model::Stairs,
+        "stairs staircase escada caracol spiral helicoidal",
+    ),
+    item(
         "column",
         "Pilar",
         C::Structure,
@@ -2051,6 +2076,121 @@ mod tests {
             crate::symbols::plan_symbol(&flight).len()
         };
         assert_eq!(shapes(131.0) - shapes(36.0), 8 - 2);
+    }
+
+    /// Every stair shape builds a model that fills its box and a plan
+    /// symbol that dashes the steps above the plan cut; winders and a
+    /// right turn included.
+    #[test]
+    fn every_stair_shape_has_a_model_and_a_symbol() {
+        use newera_core::{Stair, StairShape};
+        for shape in StairShape::ALL {
+            for (left, winders) in [(false, false), (true, false), (true, true)] {
+                let mut piece = find(shape.catalog())
+                    .unwrap()
+                    .instantiate(FurnitureId(1), Point2::new(0.0, 0.0));
+                let stair = Stair {
+                    left,
+                    winders,
+                    ..piece.stair_spec().unwrap()
+                };
+                piece.refit_stair(stair, Some(27.0));
+                let mesh = piece_mesh(&piece);
+                let (min, max) = mesh.bounds().unwrap();
+                #[allow(clippy::cast_possible_truncation)]
+                let size = [piece.width as f32, piece.height as f32, piece.depth as f32];
+                for k in 0..3 {
+                    assert!((max[k] - min[k] - size[k]).abs() < 0.5, "{shape:?} {k}");
+                }
+                crate::mesh::tests::assert_outward(&mesh);
+                if shape == StairShape::Spiral {
+                    // Open under the first tread: only the slender column.
+                    let under = mesh
+                        .positions
+                        .iter()
+                        .filter(|v| v[1] < 10.0 && v[0].hypot(v[2]) > 20.0)
+                        .count();
+                    assert_eq!(under, 0, "left={left}");
+                }
+                let symbol = crate::symbols::plan_symbol(&piece);
+                let steps = piece.stair_layout().unwrap().steps.len();
+                assert!(symbol.len() > steps + 4, "{shape:?}: dashes above the cut");
+            }
+        }
+    }
+
+    /// A spiral turning a quarter keeps its column at the center and its
+    /// treads where the plan draws them, not stretched to fill the box;
+    /// the plan draws no box around it, and an L none over its empty corner.
+    #[test]
+    fn a_partial_spiral_stays_where_the_plan_draws_it() {
+        use newera_core::Stair;
+        let mut piece = find("stairs-spiral")
+            .unwrap()
+            .instantiate(FurnitureId(1), Point2::new(0.0, 0.0));
+        piece.height = 52.5;
+        piece.stair = Some(Stair {
+            risers: 3,
+            sweep: 90.0,
+            ..piece.stair_spec().unwrap()
+        });
+        let mesh = piece_mesh(&piece);
+        let column: Vec<_> = mesh.positions.iter().filter(|v| v[1] < 1.0).collect();
+        #[allow(clippy::cast_precision_loss)]
+        let n = column.len() as f32;
+        let (cx, cz) = column
+            .iter()
+            .fold((0.0, 0.0), |(x, z), v| (x + v[0] / n, z + v[2] / n));
+        assert!(cx.abs() < 0.5 && cz.abs() < 0.5, "column at {cx} {cz}");
+        let layout = piece.stair_layout().unwrap();
+        for step in &layout.steps {
+            #[allow(clippy::cast_possible_truncation)]
+            let found = step.outline.iter().all(|q| {
+                mesh.positions.iter().any(|v| {
+                    (v[0] - q.x as f32).abs() < 0.01
+                        && (v[2] - q.y as f32).abs() < 0.01
+                        && (v[1] - step.top as f32).abs() < 0.01
+                })
+            });
+            assert!(found, "each tread where the plan draws it");
+        }
+        // The plan: no rectangle of the box among its lines.
+        let (hw, hd) = (piece.width / 2.0, piece.depth / 2.0);
+        let boxed = |piece: &Furniture| {
+            crate::symbols::plan_symbol(piece)
+                .iter()
+                .any(|shape| match shape {
+                    crate::symbols::SymbolShape::Line {
+                        points,
+                        closed: true,
+                        ..
+                    }
+                    | crate::symbols::SymbolShape::Fill { points, .. } => {
+                        points.len() == 4
+                            && points.iter().all(|p| {
+                                (p.0.abs() - hw).abs() < 1e-6 && (p.1.abs() - hd).abs() < 1e-6
+                            })
+                    }
+                    crate::symbols::SymbolShape::Line { .. } => false,
+                })
+        };
+        assert!(!boxed(&piece), "a spiral is round on the plan");
+        let l = find("stairs-l")
+            .unwrap()
+            .instantiate(FurnitureId(2), Point2::new(0.0, 0.0));
+        let (hw, hd) = (l.width / 2.0, l.depth / 2.0);
+        let corner_filled = crate::symbols::plan_symbol(&l)
+            .iter()
+            .any(|shape| match shape {
+                crate::symbols::SymbolShape::Fill { points, .. } => {
+                    points.len() == 4
+                        && points
+                            .iter()
+                            .all(|p| (p.0.abs() - hw).abs() < 1e-6 && (p.1.abs() - hd).abs() < 1e-6)
+                }
+                crate::symbols::SymbolShape::Line { .. } => false,
+            });
+        assert!(!corner_filled, "the L's empty corner is not filled");
     }
 
     #[test]

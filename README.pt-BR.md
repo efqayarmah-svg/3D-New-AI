@@ -223,6 +223,9 @@ fotos com path tracing. Todas as imagens saíram do próprio editor.
 - **Imagens que vendem o projeto.** Planta humanizada, elevações e cortes, vista aérea em
   corte, fotos com o sol da bússola e as luzes que você colocou, e vídeos por um caminho de
   câmera. Tudo renderiza na CPU, até num servidor sem tela.
+- **Telhados e estrutura.** Telhados de quatro, duas ou uma água gerados sobre as paredes,
+  com claraboias e as paredes acompanhando; escadas reta, em L, em U e caracol a partir dos
+  parâmetros; a planta sai também em DXF, por camadas, para o CAD.
 - **Alternativas sem medo.** Duplique a planta numa aba nova, mude e compare lado a lado.
 
 A lista completa de ferramentas MCP, os modos de linha de comando e como compilar estão no

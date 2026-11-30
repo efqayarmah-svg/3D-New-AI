@@ -1,11 +1,13 @@
 //! Floor plan drawing shared by every output of 3D New Era AI: the editor
 //! canvas, PNG renders for AI agents, and SVG export.
 
+mod dxf;
 mod pdf;
 mod raster;
 mod scene;
 mod svg;
 
+pub use dxf::{LAYERS as DXF_LAYERS, to_dxf};
 pub use pdf::{PdfOptions, to_pdf};
 pub use raster::{RenderError, RenderOptions, Viewport, render_pixmap, render_png};
 pub use scene::{

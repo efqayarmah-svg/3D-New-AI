@@ -987,6 +987,61 @@ pub(super) fn translation(pt: &str) -> Option<&'static str> {
         "Subir {} cm" => "Вверх на {} см",
         "Térreo único (0.00 m)" => "Один этаж (0.00 м)",
         "cooktop" => "варочная панель",
+        "Escada" => "Лестница",
+        "Forma" => "Форма",
+        "Reta" => "Прямая",
+        "Em L" => "Г-образная",
+        "Em U" => "П-образная",
+        "Caracol" => "Винтовая",
+        "Espelhos" => "Подступенки",
+        "Automático" => "Автоматически",
+        "Piso do degrau" => "Проступь",
+        "Largura do lance" => "Ширина марша",
+        "Degraus em leque" => "Забежные ступени",
+        "Patamar" => "Площадка",
+        "Coluna" => "Опорная стойка",
+        "Virar à esquerda" => "Поворот налево",
+        "Corrimão" => "Поручень",
+        "Espelho {} · piso {} · 2E+P {}" => "Подъём {} · проступь {} · 2h+b {}",
+        "Fora da faixa confortável: espelho até 18 cm, piso de 25 cm ou mais, 2E+P de 60 a 66 cm." => {
+            "Вне удобного диапазона: подъём до 18 см, проступь от 25 см, 2h+b от 60 до 66 см."
+        }
+        "Escada em L" => "Г-образная лестница",
+        "Escada em U" => "П-образная лестница",
+        "Escada caracol" => "Винтовая лестница",
+        "Gerar telhado" => "Создать крышу",
+        "Gerar telhado…" => "Создать крышу…",
+        "Sobre" => "Над",
+        "As paredes do pavimento" => "Стены этажа",
+        "Os cômodos selecionados" => "Выбранные помещения",
+        "Quatro águas" => "Вальмовая",
+        "Duas águas" => "Двускатная",
+        "Uma água" => "Односкатная",
+        "Beiral" => "Свес",
+        "Altura do beiral" => "Высота карниза",
+        "As paredes passam a seguir o telhado. Contornos com ângulos retos ou convexos." => {
+            "Стены подстроятся под крышу. Контуры с прямыми углами или выпуклые."
+        }
+        "Não há paredes nem cômodos para cobrir com um telhado." => {
+            "Нет стен или помещений, которые можно накрыть крышей."
+        }
+        "O contorno precisa de pelo menos 3 cantos em volta de uma área." => {
+            "Контуру нужно не меньше 3 углов вокруг площади."
+        }
+        "Um telhado de duas águas precisa de um contorno com ângulos retos; use quatro águas ou uma água." => {
+            "Двускатной крыше нужен контур с прямыми углами; выберите вальмовую или односкатную."
+        }
+        "Este contorno não tem ângulos retos nem é convexo; use uma água, ou vários telhados." => {
+            "У этого контура нет прямых углов и он не выпуклый; выберите односкатную крышу или несколько крыш."
+        }
+        "O contorno não deixou nenhuma água de telhado." => {
+            "Контур не оставил ни одного ската крыши."
+        }
+        "Não foi possível gerar o telhado: {}" => "Не удалось создать крышу: {}",
+        "O beiral fecha um recorte do contorno (os beirais se cruzariam); use um beiral menor." => {
+            "Свес закрывает выемку контура (карнизы пересеклись бы); уменьшите свес."
+        }
+        "DXF para CAD (camadas, cm)…" => "DXF для САПР (слои, см)…",
         _ => return None,
     })
 }

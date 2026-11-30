@@ -85,6 +85,20 @@ impl Command {
     /// Applies the command and returns the command that reverts it.
     ///
     /// On error the home is left untouched.
+    /// `home` as it will be once `commands` run, for a step that has to
+    /// read what earlier parts of the same batch create (a roof over walls
+    /// drawn in the same call). The home itself is left as it is.
+    ///
+    /// # Errors
+    /// When one of the commands would fail.
+    pub fn preview(home: &Home, commands: &[Self]) -> CoreResult<Home> {
+        let mut after = home.clone();
+        for command in commands {
+            command.clone().apply(&mut after)?;
+        }
+        Ok(after)
+    }
+
     pub(crate) fn apply(self, home: &mut Home) -> CoreResult<Self> {
         match self {
             Self::Insert { mut element, index } => {

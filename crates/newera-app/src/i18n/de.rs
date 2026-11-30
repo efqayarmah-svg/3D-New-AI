@@ -985,6 +985,59 @@ pub(super) fn translation(pt: &str) -> Option<&'static str> {
             "In den Besuchermodus wechseln, um die Kamera zu speichern"
         }
         "Direção ({})" => "Richtung ({})",
+        "Escada" => "Treppe",
+        "Forma" => "Form",
+        "Reta" => "Gerade",
+        "Em L" => "L-förmig",
+        "Em U" => "U-förmig",
+        "Caracol" => "Wendeltreppe",
+        "Espelhos" => "Steigungen",
+        "Automático" => "Automatisch",
+        "Piso do degrau" => "Auftritt",
+        "Largura do lance" => "Laufbreite",
+        "Degraus em leque" => "Gewendelte Stufen",
+        "Patamar" => "Podest",
+        "Coluna" => "Spindel",
+        "Virar à esquerda" => "Links drehend",
+        "Corrimão" => "Handlauf",
+        "Espelho {} · piso {} · 2E+P {}" => "Steigung {} · Auftritt {} · 2S+A {}",
+        "Fora da faixa confortável: espelho até 18 cm, piso de 25 cm ou mais, 2E+P de 60 a 66 cm." => {
+            "Außerhalb des bequemen Bereichs: Steigung bis 18 cm, Auftritt ab 25 cm, 2S+A von 60 bis 66 cm."
+        }
+        "Escada em L" => "Viertelgewendelte Treppe",
+        "Escada em U" => "Halbgewendelte Treppe",
+        "Escada caracol" => "Wendeltreppe",
+        "Gerar telhado" => "Dach erzeugen",
+        "Gerar telhado…" => "Dach erzeugen …",
+        "Sobre" => "Über",
+        "As paredes do pavimento" => "Die Wände des Geschosses",
+        "Os cômodos selecionados" => "Die ausgewählten Räume",
+        "Quatro águas" => "Walmdach",
+        "Duas águas" => "Satteldach",
+        "Uma água" => "Pultdach",
+        "Beiral" => "Dachüberstand",
+        "Altura do beiral" => "Traufhöhe",
+        "As paredes passam a seguir o telhado. Contornos com ângulos retos ou convexos." => {
+            "Die Wände folgen dann dem Dach. Umrisse mit rechten Winkeln oder konvexe."
+        }
+        "Não há paredes nem cômodos para cobrir com um telhado." => {
+            "Es gibt keine Wände oder Räume, die ein Dach decken könnte."
+        }
+        "O contorno precisa de pelo menos 3 cantos em volta de uma área." => {
+            "Der Umriss braucht mindestens 3 Ecken um eine Fläche."
+        }
+        "Um telhado de duas águas precisa de um contorno com ângulos retos; use quatro águas ou uma água." => {
+            "Ein Satteldach braucht einen Umriss mit rechten Winkeln; wählen Sie Walmdach oder Pultdach."
+        }
+        "Este contorno não tem ângulos retos nem é convexo; use uma água, ou vários telhados." => {
+            "Dieser Umriss hat weder rechte Winkel noch ist er konvex; wählen Sie Pultdach oder mehrere Dächer."
+        }
+        "O contorno não deixou nenhuma água de telhado." => "Der Umriss ergab keine Dachfläche.",
+        "Não foi possível gerar o telhado: {}" => "Das Dach konnte nicht erzeugt werden: {}",
+        "O beiral fecha um recorte do contorno (os beirais se cruzariam); use um beiral menor." => {
+            "Der Dachüberstand schließt eine Einbuchtung des Umrisses (die Traufen würden sich kreuzen); wählen Sie einen kleineren Überstand."
+        }
+        "DXF para CAD (camadas, cm)…" => "DXF für CAD (Layer, cm) …",
         _ => return None,
     })
 }

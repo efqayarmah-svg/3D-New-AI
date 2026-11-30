@@ -538,3 +538,91 @@ fn preferences_night() {
         |app| app.preferences = true,
     );
 }
+
+/// An L of walls with a U stair and a generated hip roof, for the structure
+/// screenshots.
+fn structure_house() -> SharedDocument {
+    let mut doc = Document::default();
+    let pts = [
+        (0.0, 0.0),
+        (1000.0, 0.0),
+        (1000.0, 400.0),
+        (400.0, 400.0),
+        (400.0, 900.0),
+        (0.0, 900.0),
+    ];
+    let commands = (0..pts.len())
+        .map(|i| {
+            let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
+            Command::insert(Wall::new(
+                doc.new_wall_id(),
+                Point2::new(a.0, a.1),
+                Point2::new(b.0, b.1),
+            ))
+        })
+        .collect();
+    doc.execute(Command::Batch { commands }).unwrap();
+    let stair = newera_catalog::find("stairs-u")
+        .expect("U stair in catalog")
+        .instantiate(doc.new_furniture_id(), Point2::new(200.0, 600.0));
+    doc.execute(Command::insert(stair)).unwrap();
+    SharedDocument::new(doc)
+}
+
+/// The stair dialog of a U stair, and every stair shape on the plan and in 3D.
+#[test]
+#[ignore = "visual review; needs a GPU"]
+fn stair_dialog() {
+    let document = structure_house();
+    let id = document.read().home().furniture[0].id;
+    render("stair-dialog", document, |app| {
+        app.selection.insert(id.into());
+        app.open_modify(&[id.into()]);
+    });
+    // Every shape side by side: straight, L on winders, U and spiral.
+    let mut doc = Document::default();
+    for (i, id) in ["stairs", "stairs-l", "stairs-u", "stairs-spiral"]
+        .iter()
+        .enumerate()
+    {
+        #[allow(clippy::cast_precision_loss)]
+        let x = i as f64 * 350.0;
+        let mut piece = newera_catalog::find(id)
+            .expect("stairs in catalog")
+            .instantiate(doc.new_furniture_id(), Point2::new(x, 0.0));
+        if *id == "stairs-l" {
+            let spec = newera_core::Stair {
+                winders: true,
+                ..piece.stair_spec().unwrap()
+            };
+            piece.refit_stair(spec, None);
+        }
+        doc.execute(Command::insert(piece)).unwrap();
+    }
+    render("stairs-shapes", SharedDocument::new(doc), |_| {});
+}
+
+/// "Gerar telhado…" over an L of walls, and the hip roof it makes.
+#[test]
+#[ignore = "visual review; needs a GPU"]
+fn roof_dialog() {
+    render(
+        "roof-dialog",
+        structure_house(),
+        NewEraApp::open_roof_dialog,
+    );
+    // What it makes: a hip roof over the L, walls fitted under it.
+    let document = structure_house();
+    {
+        let mut doc = document.write();
+        let outline = newera_core::walls_outline(doc.home(), None).unwrap();
+        newera_core::generate_roof(
+            &mut doc,
+            &outline,
+            &newera_core::RoofParams::default(),
+            true,
+        )
+        .unwrap();
+    }
+    render("roof-generated", document, |_| {});
+}

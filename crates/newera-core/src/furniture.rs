@@ -444,6 +444,9 @@ pub struct Furniture {
     /// Outline of the hole stairs cut in the floor above (SVG path, unit square).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub staircase_cut_out: Option<String>,
+    /// How the steps of a catalog stair (`stairs…`) fill its box.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stair: Option<crate::stairs::Stair>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub name_visible: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -493,6 +496,7 @@ impl Default for Furniture {
             children: Vec::new(),
             drop_on_top: 1.0,
             staircase_cut_out: None,
+            stair: None,
             name_visible: false,
             name_style: None,
             name_offset: [0.0, 0.0],
@@ -811,6 +815,46 @@ impl Furniture {
             |(x0, x1, z0, z1), c| (x0.min(c[0]), x1.max(c[0]), z0.min(c[2]), z1.max(c[2])),
         );
         [(x0, z0), (x1, z0), (x1, z1), (x0, z1)].map(|p| self.to_plan(p))
+    }
+
+    /// What it covers on the plan once tilted: a sloping solid cut to an
+    /// outline (a roof face) by that outline, anything else by its box.
+    #[must_use]
+    pub fn projected_outline(&self) -> Vec<Point2> {
+        let Some(SolidShape::Outline(points)) = &self.shape else {
+            return self.projected_footprint().to_vec();
+        };
+        if points.len() < 3 {
+            return self.projected_footprint().to_vec();
+        }
+        let (lo, hi) = points
+            .iter()
+            .fold(([f64::MAX; 2], [f64::MIN; 2]), |(lo, hi), p| {
+                (
+                    [lo[0].min(p[0]), lo[1].min(p[1])],
+                    [hi[0].max(p[0]), hi[1].max(p[1])],
+                )
+            });
+        let fit = |v: f64, k: usize, size: f64| {
+            let span = hi[k] - lo[k];
+            if span > 1e-9 {
+                (v - lo[k]) / span * size - size / 2.0
+            } else {
+                0.0
+            }
+        };
+        let (sp, cp) = self.pitch.to_radians().sin_cos();
+        let (sr, cr) = self.roll.to_radians().sin_cos();
+        points
+            .iter()
+            .map(|p| {
+                let (x, z) = (fit(p[0], 0, self.width), fit(p[1], 1, self.depth));
+                // Roll, then pitch, of the point at mid-height (as the box's corners).
+                let (x1, y1) = (x * cr, x * sr);
+                let z2 = y1 * sp + z * cp;
+                self.to_plan((x1, z2))
+            })
+            .collect()
     }
 
     /// Lowest and highest point above the floor, cm.

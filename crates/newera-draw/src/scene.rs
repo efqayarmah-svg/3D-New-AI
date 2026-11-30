@@ -433,7 +433,7 @@ pub fn plan_scene(home: &Home, options: &SceneOptions) -> Scene {
             } else {
                 blend(options.palette.furniture_line, options.palette.paper, 0.35)
             };
-            let mut outline = piece.projected_footprint().to_vec();
+            let mut outline = piece.projected_outline();
             outline.push(outline[0]);
             dashed(
                 &mut scene,

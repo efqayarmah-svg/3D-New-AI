@@ -493,7 +493,7 @@
       "readOnlyHint": false,
       "title": "Draw walls, rooms and more"
     },
-    "description": "Create walls (polylines; hs = height per point for gables), rooms (pts, or at=[x,y] to detect from walls; ceiling_flat=false follows wall profiles instead of the default flat ceiling), dims (a+b or wall id), labels, roofs (rectangle pts, gable|shed, pitch or ridge_h, eave h, overhang, gables=true closes the ends, skylights [{at,w,d}] cut glazed openings) and solids (pts outline raised by h at elev: slabs/mezzanines of any shape; or profile [[u,z]] swept from a to b: gables, ramps) in one atomic step.",
+    "description": "Create walls (polylines; hs = height per point for gables), rooms (pts, or at=[x,y] to detect from walls; ceiling_flat=false follows wall profiles instead of the default flat ceiling), dims (a+b or wall id), labels, roofs (pts or from=walls, gable|shed|hip, pitch or ridge_h, eave h, overhang, gables=true closes the ends, skylights [{at,w,d}] cut glazed openings) and solids (pts outline raised by h at elev: slabs/mezzanines of any shape; or profile [[u,z]] swept from a to b: gables, ramps) in one atomic step.",
     "inputSchema": {
       "$defs": {
         "ArrowStyle": {
@@ -667,7 +667,7 @@
         "RoofSpec": {
           "properties": {
             "color": {
-              "description": "Panel color `[r,g,b]`",
+              "description": "`[r,g,b]`",
               "items": {
                 "type": "integer"
               },
@@ -675,60 +675,62 @@
               "minItems": 3,
               "type": "array"
             },
+            "from": {
+              "description": "Or `walls`, or rooms `r1 r2`; walls follow it",
+              "type": "string"
+            },
             "gables": {
-              "description": "Also close the gable ends with sloping walls",
+              "description": "Rectangle: add sloping gable walls. Outline: fit the storey's walls",
               "type": "boolean"
             },
             "h": {
-              "description": "Eave height above the storey floor, cm (default 250)",
+              "description": "Eave height cm (default 250; `from`: tallest wall)",
               "type": "number"
             },
             "kind": {
-              "description": "Default `gable` (steep = A-frame); `shed` rises from the pts[0]→pts[1] side",
+              "description": "`gable` (default), `shed` (rises from pts[0]→pts[1] or the longest side), `hip`",
               "enum": [
                 "gable",
-                "shed"
+                "shed",
+                "hip"
               ],
               "type": "string"
             },
             "name": {
-              "description": "The roof group's name",
+              "description": "Group name",
               "type": "string"
             },
             "overhang": {
-              "description": "Eave and gable overhang, cm (default 30)",
+              "description": "Eave and rake overhang cm (default 30)",
               "type": "number"
             },
             "pitch": {
-              "description": "Slope in degrees (default 30), unless `ridge_h` is given",
+              "description": "Slope degrees (default 30) unless `ridge_h`",
               "type": "number"
             },
             "pts": {
-              "description": "Rectangle corners in order; the ridge runs along pts[0]→pts[1]",
+              "description": "Rectangle corners in order; the ridge runs along pts[0]→pts[1]. Or any outline",
               "items": {
                 "$ref": "#/$defs/Point2"
               },
               "type": "array"
             },
             "ridge_h": {
-              "description": "Ridge (gable) or high side (shed) height above the floor, cm",
+              "description": "Rectangle: ridge or high-side height above the floor, cm",
               "type": "number"
             },
             "skylights": {
-              "description": "Glazed roof openings: center `at`, `w` along the ridge, `d` across, cm",
+              "description": "Glass openings",
               "items": {
                 "$ref": "#/$defs/SkylightSpec"
               },
               "type": "array"
             },
             "t": {
-              "description": "Panel thickness cm (default 12)",
+              "description": "Thickness cm (default 12)",
               "type": "number"
             }
           },
-          "required": [
-            "pts"
-          ],
           "type": "object"
         },
         "RoomSpec": {
@@ -794,14 +796,14 @@
           "properties": {
             "at": {
               "$ref": "#/$defs/Point2",
-              "description": "Center on the plan, `[x,y]` cm"
+              "description": "Center `[x,y]` cm"
             },
             "d": {
-              "description": "Size across the ridge, cm",
+              "description": "Up the slope, cm",
               "type": "number"
             },
             "w": {
-              "description": "Size along the ridge, cm",
+              "description": "Along the eave, cm",
               "type": "number"
             }
           },
@@ -944,7 +946,7 @@
           "type": "boolean"
         },
         "roofs": {
-          "description": "Pitched roofs over a rectangle, as one group of panels",
+          "description": "Pitched roofs, each one group of panels",
           "items": {
             "$ref": "#/$defs/RoofSpec"
           },
@@ -3180,7 +3182,7 @@
       "readOnlyHint": false,
       "title": "Export to a file"
     },
-    "description": "Export to a file, by its extension. what=plan (default): the plan as .pdf (A3; scale=50/100 or fit), .svg (true scale) or .png, or the 3D model as .glb or .obj (every storey). what=cut_list: the joinery's cut list (and that of groups drawn by hand) as .csv (spreadsheet), .dxf (boards laid out on sheets, for CNC) or .svg (sheets to view); `cut_list` reads it.",
+    "description": "Export to a file, by its extension. what=plan (default): the plan as .pdf (A3; scale=50/100 or fit), .svg (true scale), .png or .dxf (CAD layers, cm), or the 3D model as .glb or .obj (every storey). what=cut_list: the joinery's cut list (and that of groups drawn by hand) as .csv (spreadsheet), .dxf (boards laid out on sheets, for CNC) or .svg (sheets to view); `cut_list` reads it.",
     "inputSchema": {
       "properties": {
         "h": {
@@ -4607,6 +4609,10 @@
               "description": "Tilt around the depth axis, degrees",
               "type": "number"
             },
+            "stair": {
+              "description": "`stairs*` steps: `straight|l|u|spiral left|right winders|landing rail|norail n=16 going=28 w=90 landing=120 col=16` (cm); h: storey rise",
+              "type": "string"
+            },
             "stretch": {
               "description": "With `model`: w/d/h may stretch it unevenly; otherwise one or two of them scale it evenly",
               "type": "boolean"
@@ -5457,7 +5463,7 @@
               "description": "Label alignment: `left`, `center`, `right`"
             },
             "anchor": {
-              "description": "Face that stays put on a resize: `back`, `front`, `left`, `right` (as the piece faces), `bottom`, `top`, or `+x`, `-x`, `+y`, `-y`; default the center",
+              "description": "Face kept on a resize: `back`, `front`, `left`, `right` (as it faces), `bottom`, `top`, `+x`, `-x`, `+y`, `-y`; default center",
               "type": "string"
             },
             "angle": {
@@ -5576,7 +5582,7 @@
               "type": "boolean"
             },
             "layer": {
-              "description": "Plan layer: `lighting`, `appliances`, `joinery` or `none`; empty restores its own",
+              "description": "Plan layer: `lighting`, `appliances`, `joinery` or `none`; empty: its own",
               "type": "string"
             },
             "left": {
@@ -5654,8 +5660,12 @@
               "description": "Level slab thickness cm",
               "type": "number"
             },
+            "stair": {
+              "description": "As `place`",
+              "type": "string"
+            },
             "stretch": {
-              "description": "On a group resize, the parts that take the change; the others keep their size",
+              "description": "Group resize: the parts that stretch; others keep size",
               "items": {
                 "type": "string"
               },

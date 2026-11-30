@@ -397,6 +397,39 @@ impl NewEraApp {
         self.status = Some((text.into(), Instant::now()));
     }
 
+    /// Opens "Gerar telhado…": over the selected rooms, or the storey's
+    /// walls, with the eaves at the height of its tallest wall.
+    pub(crate) fn open_roof_dialog(&mut self) {
+        let rooms: Vec<newera_core::RoomId> = self
+            .selection
+            .iter()
+            .filter_map(|id| match id {
+                ElementId::Room(r) => Some(*r),
+                _ => None,
+            })
+            .collect();
+        let eave = {
+            let doc = self.document.read();
+            let home = doc.home();
+            let level = home.current_level();
+            home.walls
+                .iter()
+                .filter(|w| home.on_level(w.level, level))
+                .map(|w| w.height)
+                .reduce(f64::max)
+                .unwrap_or(newera_core::Wall::DEFAULT_HEIGHT)
+        };
+        let defaults = newera_core::RoofParams::default();
+        self.dialog = Some(crate::dialogs::Dialog::GenerateRoof {
+            rooms,
+            kind: defaults.kind,
+            pitch: defaults.pitch,
+            overhang: defaults.overhang,
+            thickness: defaults.thickness,
+            eave,
+        });
+    }
+
     /// Runs an edit on the document, reporting errors in the status bar.
     pub(crate) fn run(&mut self, action: impl FnOnce(&mut Document) -> CoreResult<()>) {
         let result = action(&mut self.document.write());
@@ -999,19 +1032,22 @@ impl NewEraApp {
         };
         let ext = if pdf_scale.is_some() { "pdf" } else { format };
         let doc = self.document.read();
-        let scene = plan_scene(
-            &doc.home().level_view(doc.home().current_level()),
-            &SceneOptions {
-                unit: self.settings.unit,
-                show_background: true,
-                ..SceneOptions::default()
-            },
-        );
+        let view = doc.home().level_view(doc.home().current_level());
+        let options = SceneOptions {
+            unit: self.settings.unit,
+            show_background: true,
+            ..SceneOptions::default()
+        };
+        // A drawing for CAD reads the plan, not a picture of it.
+        let dxf = (format == "dxf").then(|| newera_draw::to_dxf(&view, &options));
+        let scene = plan_scene(&view, &options);
         let assets = doc.asset_dir();
         drop(doc);
         let title = name.clone();
         let make = move || {
-            if let Some(scale) = pdf_scale {
+            if let Some(dxf) = dxf {
+                Ok(dxf.into_bytes())
+            } else if let Some(scale) = pdf_scale {
                 Ok(newera_draw::to_pdf(
                     &scene,
                     &newera_draw::PdfOptions {
@@ -1723,6 +1759,9 @@ impl NewEraApp {
                         if ui.button(crate::i18n::tr("PNG…")).clicked() {
                             self.export("png");
                         }
+                        if ui.button(crate::i18n::tr("DXF para CAD (camadas, cm)…")).clicked() {
+                            self.export("dxf");
+                        }
                     },
                 );
                 ui.menu_button(
@@ -1939,6 +1978,16 @@ impl NewEraApp {
                         newera_core::fit_to_roof(doc, &fit_ids, newera_core::ROOF_FIT_ABOVE)
                             .map(|_| ())
                     });
+                    ui.close();
+                }
+                if menu_item(
+                    ui,
+                    icon::HOUSE_LINE,
+                    crate::i18n::tr("Gerar telhado…"),
+                    "",
+                    true,
+                ) {
+                    self.open_roof_dialog();
                     ui.close();
                 }
                 if menu_item(

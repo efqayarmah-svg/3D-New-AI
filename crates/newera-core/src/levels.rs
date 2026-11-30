@@ -3,6 +3,7 @@
 use geo::{BooleanOps, Contains, Coord, LineString, Polygon, TriangulateEarcut};
 
 use crate::elements::{Room, Wall};
+use crate::furniture::Furniture;
 use crate::geometry::{Point2, to_polygon};
 use crate::home::Home;
 use crate::ids::{LevelId, RoomId};
@@ -52,7 +53,7 @@ pub fn stair_holes(home: &Home, level: Option<LevelId>) -> Vec<Vec<Point2>> {
             let base = home.elevation_of(f.level);
             base < floor - 1.0 && base + f.elevation + f.height >= floor - 1.0
         })
-        .map(|f| f.footprint().to_vec())
+        .map(Furniture::stair_outline)
         .collect()
 }
 

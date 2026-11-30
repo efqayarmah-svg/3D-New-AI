@@ -193,6 +193,15 @@ renderer, separate user home) and compared with this project's output:
       Cursor plugins, Gemini CLI extension, winget, Homebrew — see
       [DISTRIBUTION.md](DISTRIBUTION.md)
 
+## ✅ Structural parity
+
+- [x] Parametric stairs: straight, L (landing or winders), U and spiral, with risers by
+      the 18 cm rule and Blondel's step, plan symbol with the cut and the walking line,
+      and the hole above following their outline; MCP `stair` on `place`/`update`
+- [x] Roofs generated over the walls or rooms: hip (any outline with right angles, or
+      convex), gable and shed, walls fitted to them; MCP `create` roofs `from`/`kind=hip`
+- [x] Plan export to DXF on named layers in centimetres; MCP `export` `.dxf`
+
 ## Next
 
 - [ ] Interactive 3D inside the chat, once MCP App hosts allow WebAssembly

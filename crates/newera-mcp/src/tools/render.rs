@@ -63,7 +63,7 @@ pub(crate) struct ExportSchema {
 }
 #[derive(Debug, Deserialize, JsonSchema)]
 pub(crate) struct ExportParams {
-    /// Output file: `.pdf`, `.svg`, `.png`, `.glb` or `.obj`.
+    /// Output file: `.pdf`, `.svg`, `.png`, `.dxf`, `.glb` or `.obj`.
     path: String,
     /// `.png` only: width px (default 1600, 64..2048).
     w: Option<u32>,
@@ -679,7 +679,7 @@ impl NewEraMcp {
         )]))
     }
     #[tool(
-        description = "Export to a file, by its extension. what=plan (default): the plan as .pdf (A3; scale=50/100 or fit), .svg (true scale) or .png, or the 3D model as .glb or .obj (every storey). what=cut_list: the joinery's cut list (and that of groups drawn by hand) as .csv (spreadsheet), .dxf (boards laid out on sheets, for CNC) or .svg (sheets to view); `cut_list` reads it."
+        description = "Export to a file, by its extension. what=plan (default): the plan as .pdf (A3; scale=50/100 or fit), .svg (true scale), .png or .dxf (CAD layers, cm), or the 3D model as .glb or .obj (every storey). what=cut_list: the joinery's cut list (and that of groups drawn by hand) as .csv (spreadsheet), .dxf (boards laid out on sheets, for CNC) or .svg (sheets to view); `cut_list` reads it."
     )]
     pub(crate) fn export(
         &self,
@@ -730,6 +730,11 @@ impl NewEraMcp {
                 let scene = plan_scene(&view, &scene_options_for(&doc));
                 to_svg(&scene, &SvgOptions::default()).into_bytes()
             }
+            Some("dxf") => {
+                let doc = self.document.read();
+                let view = doc.home().level_view(doc.home().current_level());
+                newera_draw::to_dxf(&view, &scene_options_for(&doc)).into_bytes()
+            }
             Some("png") => {
                 let asked = (p.w.unwrap_or(1600), p.h.unwrap_or(1200));
                 let size = png_size(asked);
@@ -746,7 +751,11 @@ impl NewEraMcp {
                 }
                 return Ok(reply);
             }
-            _ => return Err(invalid("path must end with .pdf, .svg, .png, .glb or .obj")),
+            _ => {
+                return Err(invalid(
+                    "path must end with .pdf, .svg, .png, .dxf, .glb or .obj",
+                ));
+            }
         };
         std::fs::write(&path, bytes)
             .map_err(|e| invalid(format!("cannot write {}: {e}", path.display())))?;
@@ -1128,7 +1137,7 @@ mod tests {
         s.create(Parameters(params)).unwrap();
         let dir = std::env::temp_dir().join(format!("newera-mcp-export-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        for file in ["casa.pdf", "casa.glb", "casa.obj"] {
+        for file in ["casa.pdf", "casa.dxf", "casa.glb", "casa.obj"] {
             let path = dir.join(file).display().to_string();
             let reply = s
                 .export_plan(Parameters(ExportParams {
@@ -1145,6 +1154,11 @@ mod tests {
             std::fs::read(dir.join("casa.pdf"))
                 .unwrap()
                 .starts_with(b"%PDF")
+        );
+        let dxf = std::fs::read_to_string(dir.join("casa.dxf")).unwrap();
+        assert!(
+            dxf.contains("$INSUNITS") && dxf.contains("\nWALLS\n"),
+            "a CAD plan"
         );
         std::fs::remove_dir_all(dir).unwrap();
     }

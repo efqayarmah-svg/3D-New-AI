@@ -292,6 +292,25 @@ pub(crate) fn piece(
     if let Some(role) = f.properties.get(newera_core::Furniture::ROLE_KEY) {
         v["role"] = json!(role);
     }
+    // A catalog stair's steps, as `stair` takes them, with what they measure.
+    if let (Some(stair), Some(layout)) = (f.stair_spec(), f.stair_layout()) {
+        let mut s = json!({
+            "shape": stair.shape.key(),
+            "n": layout.steps.len(),
+            "riser": num(layout.riser),
+            "going": num(layout.going),
+        });
+        if stair.left {
+            s["left"] = json!(true);
+        }
+        if stair.winders {
+            s["winders"] = json!(true);
+        }
+        if !stair.handrail {
+            s["rail"] = json!(false);
+        }
+        v["stair"] = s;
+    }
     if let Some(light) = &f.light {
         let mut l = json!({"lm": light.flux().round()});
         if let Some(k) = light.kelvin {

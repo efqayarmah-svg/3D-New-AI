@@ -57,6 +57,15 @@ pub(crate) enum Dialog {
         name: String,
     },
     Help,
+    /// A roof over the storey's walls, or over the selected rooms.
+    GenerateRoof {
+        rooms: Vec<newera_core::RoomId>,
+        kind: newera_core::RoofKind,
+        pitch: f64,
+        overhang: f64,
+        thickness: f64,
+        eave: f64,
+    },
     /// How to point an AI at this window, and what it is doing right now.
     ConnectAi {
         /// Which client's snippet is on show.
@@ -144,6 +153,174 @@ fn cm(value: &mut f64, range: std::ops::RangeInclusive<f64>) -> DragValue<'_> {
         .suffix(" cm")
         .speed(1.0)
         .max_decimals(1)
+}
+
+/// Why a roof could not be generated, in the window's language: the core
+/// says it in English, for agents.
+fn roof_error(err: &str) -> String {
+    let known = [
+        (
+            newera_core::ROOF_NO_OUTLINE,
+            crate::i18n::tr("O contorno precisa de pelo menos 3 cantos em volta de uma área."),
+        ),
+        (
+            newera_core::ROOF_GABLE_NEEDS_RIGHT_ANGLES,
+            crate::i18n::tr(
+                "Um telhado de duas águas precisa de um contorno com ângulos retos; use quatro águas ou uma água.",
+            ),
+        ),
+        (
+            newera_core::ROOF_NEEDS_RIGHT_ANGLES,
+            crate::i18n::tr(
+                "Este contorno não tem ângulos retos nem é convexo; use uma água, ou vários telhados.",
+            ),
+        ),
+        (
+            newera_core::ROOF_OVERHANG_CLOSES,
+            crate::i18n::tr(
+                "O beiral fecha um recorte do contorno (os beirais se cruzariam); use um beiral menor.",
+            ),
+        ),
+        (
+            newera_core::ROOF_NO_FACE,
+            crate::i18n::tr("O contorno não deixou nenhuma água de telhado."),
+        ),
+    ];
+    known
+        .iter()
+        .find(|(english, _)| err.contains(english))
+        .map_or_else(
+            || crate::i18n::fill("Não foi possível gerar o telhado: {}", &[&err]),
+            |(_, said)| (*said).to_owned(),
+        )
+}
+
+/// A length for the stair summary: one decimal, in the window's decimal mark.
+fn short_cm(value: f64) -> String {
+    let text = format!("{value:.1} cm");
+    if crate::i18n::decimal_comma() {
+        text.replace('.', ",")
+    } else {
+        text
+    }
+}
+
+/// The fields of a catalog stair: shape, risers, going, flight width, turn,
+/// landing or winders, column and handrail. Any change refits the box to
+/// the steps (keeping the going), and the line below says what they measure.
+/// Returns whether it refitted the box.
+pub(crate) fn stair_fields(ui: &mut egui::Ui, piece: &mut Furniture) -> bool {
+    let Some(mut stair) = piece.stair_spec() else {
+        return false;
+    };
+    let Some(layout) = piece.stair_layout() else {
+        return false;
+    };
+    let before = stair.clone();
+    let mut going = (layout.flight_going * 10.0).round() / 10.0;
+    let going_was = going;
+    grid(ui, "furniture-stair", |ui| {
+        use newera_core::StairShape as S;
+        let name = |shape: S| match shape {
+            S::Straight => crate::i18n::tr("Reta"),
+            S::L => crate::i18n::tr("Em L"),
+            S::U => crate::i18n::tr("Em U"),
+            S::Spiral => crate::i18n::tr("Caracol"),
+        };
+        ui.label(crate::i18n::tr("Forma"));
+        egui::ComboBox::from_id_salt("stair_shape")
+            .selected_text(name(stair.shape))
+            .show_ui(ui, |ui| {
+                for shape in S::ALL {
+                    if ui
+                        .selectable_label(stair.shape == shape, name(shape))
+                        .clicked()
+                        && shape != stair.shape
+                    {
+                        let keep = (stair.left, stair.handrail, stair.risers);
+                        stair = newera_core::Stair::for_catalog(shape.catalog());
+                        (stair.left, stair.handrail, stair.risers) = keep;
+                    }
+                }
+            });
+        ui.end_row();
+        ui.label(crate::i18n::tr("Espelhos"));
+        ui.horizontal(|ui| {
+            let mut auto = stair.risers == 0;
+            if ui
+                .checkbox(&mut auto, crate::i18n::tr("Automático"))
+                .changed()
+            {
+                stair.risers = if auto {
+                    0
+                } else {
+                    u32::try_from(layout.steps.len()).unwrap_or(16)
+                };
+            }
+            if !auto {
+                ui.add(DragValue::new(&mut stair.risers).range(2..=60));
+            }
+        });
+        ui.end_row();
+        ui.label(crate::i18n::tr("Piso do degrau"));
+        ui.add(cm(&mut going, 15.0..=45.0));
+        ui.end_row();
+        if stair.shape != S::Straight {
+            ui.label(crate::i18n::tr("Largura do lance"));
+            ui.add(cm(&mut stair.flight, 40.0..=300.0));
+            ui.end_row();
+        }
+        match stair.shape {
+            S::L => {
+                ui.label("");
+                ui.checkbox(&mut stair.winders, crate::i18n::tr("Degraus em leque"));
+                ui.end_row();
+            }
+            S::U => {
+                ui.label(crate::i18n::tr("Patamar"));
+                ui.add(cm(&mut stair.landing, 0.0..=400.0));
+                ui.end_row();
+            }
+            S::Spiral => {
+                ui.label(crate::i18n::tr("Coluna"));
+                ui.add(cm(&mut stair.column, 5.0..=60.0));
+                ui.end_row();
+            }
+            S::Straight => {}
+        }
+        ui.label("");
+        ui.vertical(|ui| {
+            if stair.shape != S::Straight {
+                ui.checkbox(&mut stair.left, crate::i18n::tr("Virar à esquerda"));
+            }
+            ui.checkbox(&mut stair.handrail, crate::i18n::tr("Corrimão"));
+        });
+        ui.end_row();
+    });
+    let refitted = stair != before || (going - going_was).abs() > 1e-9;
+    if refitted {
+        piece.refit_stair(stair, Some(going));
+    }
+    if let Some(layout) = piece.stair_layout() {
+        let summary = crate::i18n::fill(
+            "Espelho {} · piso {} · 2E+P {}",
+            &[
+                &short_cm(layout.riser),
+                &short_cm(layout.going),
+                &short_cm(layout.blondel()),
+            ],
+        );
+        if layout.comfortable() {
+            ui.weak(summary);
+        } else {
+            ui.colored_label(ui.visuals().warn_fg_color, summary);
+            ui.colored_label(
+                ui.visuals().warn_fg_color,
+                crate::i18n::tr("Fora da faixa confortável: espelho até 18 cm, piso de 25 cm ou mais, 2E+P de 60 a 66 cm."),
+            );
+        }
+    }
+    refitted
 }
 
 /// Shows a dialog with OK/Cancel. Returns `Some(true)` on OK, `Some(false)` on cancel.
@@ -583,6 +760,8 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
             mut keep_ratio,
         } => {
             let before = (piece.width, piece.depth, piece.height);
+            // The stair section resizes the box itself: proportions are not kept then.
+            let mut refitted = false;
             let answer = modal(
                 ctx,
                 &crate::i18n::fill("Modificar {}", &[&piece.name.to_lowercase()]),
@@ -627,6 +806,10 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
                         ui.checkbox(&mut keep_ratio, crate::i18n::tr("Manter proporções"));
                         ui.end_row();
                     });
+                    if piece.stair_spec().is_some() {
+                        crate::theme::section(ui, crate::i18n::tr("Escada"));
+                        refitted = stair_fields(ui, &mut piece);
+                    }
                     crate::theme::section(ui, crate::i18n::tr("Aparência"));
                     grid(ui, "furniture-look", |ui| {
                         ui.label(crate::i18n::tr("Cor"));
@@ -710,7 +893,7 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
                         });
                 },
             );
-            if keep_ratio {
+            if keep_ratio && !refitted {
                 // Scale the other sizes by whichever one changed.
                 let (w0, d0, h0) = before;
                 let factor = if (piece.width - w0).abs() > 1e-9 {
@@ -1389,6 +1572,105 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context, dialog: Dialog) -> 
                 DialogOutcome::Keep(Dialog::ConnectAi { client })
             }
         }
+        Dialog::GenerateRoof {
+            rooms,
+            mut kind,
+            mut pitch,
+            mut overhang,
+            mut thickness,
+            mut eave,
+        } => {
+            use newera_core::RoofKind as K;
+            let answer = modal(ctx, crate::i18n::tr("Gerar telhado"), |ui| {
+                grid(ui, "roof", |ui| {
+                    ui.label(crate::i18n::tr("Sobre"));
+                    ui.label(if rooms.is_empty() {
+                        crate::i18n::tr("As paredes do pavimento")
+                    } else {
+                        crate::i18n::tr("Os cômodos selecionados")
+                    });
+                    ui.end_row();
+                    ui.label(crate::i18n::tr("Tipo"));
+                    ui.horizontal(|ui| {
+                        for (value, name) in [
+                            (K::Hip, crate::i18n::tr("Quatro águas")),
+                            (K::Gable, crate::i18n::tr("Duas águas")),
+                            (K::Shed, crate::i18n::tr("Uma água")),
+                        ] {
+                            ui.radio_value(&mut kind, value, name);
+                        }
+                    });
+                    ui.end_row();
+                    ui.label(crate::i18n::tr("Inclinação"));
+                    ui.add(
+                        DragValue::new(&mut pitch)
+                            .range(5.0..=75.0)
+                            .suffix("°")
+                            .speed(0.5),
+                    );
+                    ui.end_row();
+                    ui.label(crate::i18n::tr("Beiral"));
+                    ui.add(cm(&mut overhang, 0.0..=200.0));
+                    ui.end_row();
+                    ui.label(crate::i18n::tr("Espessura"));
+                    ui.add(cm(&mut thickness, 1.0..=60.0));
+                    ui.end_row();
+                    ui.label(crate::i18n::tr("Altura do beiral"));
+                    ui.add(cm(&mut eave, 0.0..=2000.0));
+                    ui.end_row();
+                });
+                ui.weak(crate::i18n::tr(
+                    "As paredes passam a seguir o telhado. Contornos com ângulos retos ou convexos.",
+                ));
+            });
+            match answer {
+                Some(true) => {
+                    let params = newera_core::RoofParams {
+                        kind,
+                        pitch,
+                        overhang,
+                        thickness,
+                        eave,
+                        ..newera_core::RoofParams::default()
+                    };
+                    let done = {
+                        let mut doc = app.document.write();
+                        let home = doc.home();
+                        let outline = if rooms.is_empty() {
+                            newera_core::walls_outline(home, home.current_level())
+                        } else {
+                            let picked: Vec<&newera_core::Room> =
+                                rooms.iter().filter_map(|id| home.room(*id)).collect();
+                            newera_core::rooms_outline(&picked)
+                        };
+                        match outline {
+                            Some(outline) => {
+                                newera_core::generate_roof(&mut doc, &outline, &params, true)
+                                    .map(|_| ())
+                                    .map_err(|e| roof_error(&e.to_string()))
+                            }
+                            None => Err(crate::i18n::tr(
+                                "Não há paredes nem cômodos para cobrir com um telhado.",
+                            )
+                            .to_owned()),
+                        }
+                    };
+                    if let Err(err) = done {
+                        app.set_status(format!("⚠ {err}"));
+                    }
+                    DialogOutcome::Close
+                }
+                Some(false) => DialogOutcome::Close,
+                None => DialogOutcome::Keep(Dialog::GenerateRoof {
+                    rooms,
+                    kind,
+                    pitch,
+                    overhang,
+                    thickness,
+                    eave,
+                }),
+            }
+        }
         Dialog::Help => {
             let mut close = false;
             crate::theme::modal(ctx, egui::Id::unique("help")).show(ctx, |ui| {
@@ -1524,5 +1806,141 @@ fn finish(
         }
         Some(false) => DialogOutcome::Close,
         None => DialogOutcome::Keep(keep),
+    }
+}
+
+#[cfg(test)]
+mod structure_tests {
+    use eframe::egui;
+    use egui_kittest::Harness;
+    use egui_kittest::kittest::Queryable;
+    use newera_core::{Command, Document, Point2, SharedDocument, Wall};
+
+    use super::Dialog;
+    use crate::app::NewEraApp;
+
+    /// A 600 × 400 cm box of walls, and a catalog stair when `stair` names one.
+    fn house(stair: Option<&str>) -> SharedDocument {
+        let mut doc = Document::default();
+        let pts = [(0.0, 0.0), (600.0, 0.0), (600.0, 400.0), (0.0, 400.0)];
+        let mut commands: Vec<Command> = (0..4)
+            .map(|i| {
+                let (a, b) = (pts[i], pts[(i + 1) % 4]);
+                Command::insert(Wall::new(
+                    doc.new_wall_id(),
+                    Point2::new(a.0, a.1),
+                    Point2::new(b.0, b.1),
+                ))
+            })
+            .collect();
+        if let Some(id) = stair {
+            let piece = newera_catalog::find(id)
+                .unwrap()
+                .instantiate(doc.new_furniture_id(), Point2::new(300.0, 200.0));
+            commands.push(Command::insert(piece));
+        }
+        doc.execute(Command::Batch { commands }).unwrap();
+        SharedDocument::new(doc)
+    }
+
+    /// The window on `document`, a few frames in.
+    fn window(document: SharedDocument) -> Harness<'static, NewEraApp> {
+        // Tall, so a long dialog shows every field without scrolling.
+        let mut h = Harness::builder()
+            .with_size(egui::vec2(1280.0, 2000.0))
+            .build_eframe(move |cc| NewEraApp::new(cc, document, None));
+        h.run_steps(3);
+        h
+    }
+
+    /// Planta › Gerar telhado… opens the dialog; a hip roof over the walls
+    /// lands as one group of faces and the walls follow it.
+    #[test]
+    fn a_roof_is_generated_over_the_walls() {
+        let mut h = window(house(None));
+        h.get_by_label("Planta").click();
+        h.run_steps(2);
+        h.get_by_label_contains("Gerar telhado…").click();
+        h.run_steps(3);
+        assert!(matches!(
+            h.state().dialog,
+            Some(Dialog::GenerateRoof { .. })
+        ));
+        h.get_by_label("As paredes do pavimento");
+        h.get_by_label("Quatro águas").click();
+        h.run_steps(2);
+        h.get_by_label("OK").click();
+        h.run_steps(3);
+        let doc = h.state().document.read();
+        let roof = doc
+            .home()
+            .furniture
+            .iter()
+            .find(|f| f.is_group())
+            .expect("a roof");
+        assert_eq!(roof.children.len(), 4, "a hip roof over a rectangle");
+        assert!(
+            doc.home()
+                .walls
+                .iter()
+                .all(|w| w.properties.contains_key(newera_core::ROOF_FIT_KEY))
+        );
+    }
+
+    /// A catalog stair's dialog shows its steps; ticking winders turns the
+    /// L's landing into three wedges and refits it — its height untouched
+    /// even with proportions kept — and OK keeps it.
+    #[test]
+    fn a_stair_is_edited_in_its_dialog() {
+        let mut h = window(house(Some("stairs-l")));
+        let id = h.state().document.read().home().furniture[0].id;
+        h.state_mut().open_modify(&[id.into()]);
+        // Until the dialog has settled where it opens.
+        h.run_steps(10);
+        h.get_by_label_contains("Modificar escada em l");
+        h.get_by_label("ESCADA");
+        h.get_by_label("Forma");
+        h.get_by_label_contains("2E+P");
+        // Kept proportions do not stretch the height when the steps refit the box.
+        h.get_by_label("Manter proporções").click();
+        h.run_steps(2);
+        h.get_by_label("Degraus em leque").click();
+        h.run_steps(2);
+        h.get_by_label("OK").click();
+        h.run_steps(3);
+        let doc = h.state().document.read();
+        let piece = &doc.home().furniture[0];
+        let stair = piece.stair.as_ref().expect("its own parameters");
+        assert!(stair.winders);
+        assert_eq!(piece.catalog, "stairs-l");
+        assert!((piece.height - 280.0).abs() < 1e-9, "{}", piece.height);
+    }
+
+    /// The core's English refusals reach the status bar in the window's
+    /// language (Portuguese here: tests never switch it); anything else is
+    /// wrapped, not lost.
+    #[test]
+    fn roof_errors_are_said_in_the_window_language() {
+        let said = super::roof_error(&format!(
+            "invalid geometry: {}",
+            newera_core::ROOF_NEEDS_RIGHT_ANGLES
+        ));
+        assert!(said.starts_with("Este contorno"), "{said}");
+        let other = super::roof_error("disk on fire");
+        assert!(
+            other.contains("disk on fire") && other.starts_with("Não foi"),
+            "{other}"
+        );
+    }
+
+    /// Arquivo › Exportar planta offers the DXF for CAD.
+    #[test]
+    fn the_plan_exports_to_dxf() {
+        let mut h = window(house(None));
+        h.get_by_label("Arquivo").click();
+        h.run_steps(2);
+        h.get_by_label_contains("Exportar planta").hover();
+        h.run_steps(3);
+        h.get_by_label("DXF para CAD (camadas, cm)…");
     }
 }

@@ -122,6 +122,9 @@ const FRONTS: &[(&str, Front)] = &[
     ("office-chair", free("seat", "backrest")),
     // Structure
     ("stairs", free("first step", "top landing")),
+    ("stairs-l", free("first step", "far corner")),
+    ("stairs-u", free("first and last step", "half landing")),
+    ("stairs-spiral", free("first step", "column")),
     // Outdoor
     ("lounger", free("foot rest", "backrest")),
     ("grill", wall("firebox opening", "back wall")),

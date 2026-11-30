@@ -71,9 +71,95 @@ impl Furniture {
             }
         }
         let center = self.elevation + self.height / 2.0;
-        (low <= high && low.is_finite() && high.is_finite())
-            .then_some((center + low, center + high))
+        if !(low <= high && low.is_finite() && high.is_finite()) {
+            return None;
+        }
+        // A tilted solid cut to an outline (a roof face) covers only that
+        // outline, not its whole box: keep the part of the line inside it.
+        if let Some(crate::SolidShape::Outline(points)) = &self.shape
+            && (self.pitch != 0.0 || self.roll != 0.0)
+            && points.len() >= 3
+        {
+            let local = |t: f64| Point2::new(sr * cp * t + cr * x + sr * sp * z, -sp * t + cp * z);
+            let ring = self.fitted_outline(points);
+            let (from, to) = outline_span(&ring, local(low), local(high))?;
+            let (low, high) = (low + (high - low) * from, low + (high - low) * to);
+            return Some((center + low, center + high));
+        }
+        Some((center + low, center + high))
     }
+}
+
+impl Furniture {
+    /// An outline solid's points fitted to its box, in its local frame
+    /// (`x` across, `y` along the depth), as its mesh is.
+    fn fitted_outline(&self, points: &[[f64; 2]]) -> Vec<Point2> {
+        let (lo, hi) = points
+            .iter()
+            .fold(([f64::MAX; 2], [f64::MIN; 2]), |(lo, hi), q| {
+                (
+                    [lo[0].min(q[0]), lo[1].min(q[1])],
+                    [hi[0].max(q[0]), hi[1].max(q[1])],
+                )
+            });
+        let fit = |v: f64, k: usize, size: f64| {
+            let span = hi[k] - lo[k];
+            if span > 1e-9 {
+                (v - lo[k]) / span * size - size / 2.0
+            } else {
+                0.0
+            }
+        };
+        points
+            .iter()
+            .map(|q| Point2::new(fit(q[0], 0, self.width), fit(q[1], 1, self.depth)))
+            .collect()
+    }
+}
+
+/// The part of the segment `a`→`b` inside `ring`, as fractions `(from, to)`
+/// of the segment (the first entry to the last exit), or `None` when it
+/// misses the ring.
+fn outline_span(ring: &[Point2], a: Point2, b: Point2) -> Option<(f64, f64)> {
+    let polygon = crate::geometry::to_polygon(ring);
+    let inside = |t: f64| {
+        geo::Intersects::intersects(
+            &polygon,
+            &geo::Point::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t),
+        )
+    };
+    let (dx, dy) = (b.x - a.x, b.y - a.y);
+    if dx.hypot(dy) < 1e-9 {
+        return inside(0.0).then_some((0.0, 1.0));
+    }
+    // Where the segment crosses the ring's sides, then which stretches
+    // between them are inside.
+    let n = ring.len();
+    let mut cuts = vec![0.0, 1.0];
+    for i in 0..n {
+        let (p, q) = (ring[i], ring[(i + 1) % n]);
+        let (ex, ey) = (q.x - p.x, q.y - p.y);
+        let den = dx * ey - dy * ex;
+        if den.abs() < 1e-12 {
+            continue;
+        }
+        let (wx, wy) = (p.x - a.x, p.y - a.y);
+        let t = (wx * ey - wy * ex) / den;
+        let u = (wx * dy - wy * dx) / den;
+        if (0.0..=1.0).contains(&t) && (-1e-9..=1.0 + 1e-9).contains(&u) {
+            cuts.push(t);
+        }
+    }
+    cuts.sort_by(f64::total_cmp);
+    cuts.dedup_by(|x, y| (*x - *y).abs() < 1e-12);
+    let mut span: Option<(f64, f64)> = None;
+    for pair in cuts.windows(2) {
+        let (t0, t1) = (pair[0], pair[1]);
+        if inside(f64::midpoint(t0, t1)) {
+            span = Some(span.map_or((t0, t1), |(s, _)| (s, t1)));
+        }
+    }
+    span.or_else(|| cuts.iter().copied().find(|&t| inside(t)).map(|t| (t, t)))
 }
 
 type Vec3 = [f64; 3];
@@ -394,6 +480,39 @@ mod tests {
                 "upper surface"
             );
         }
+    }
+
+    /// A tilted triangle: the vertical line is kept where it passes inside
+    /// the outline, not judged by the box's middle — a hit near the corner
+    /// is found, and the range is the outline's, not the box's.
+    #[test]
+    fn a_tilted_outline_is_hit_where_the_line_crosses_it() {
+        let piece = Furniture {
+            id: FurnitureId(1),
+            width: 100.0,
+            depth: 100.0,
+            height: 100.0,
+            pitch: 45.0,
+            shape: Some(crate::SolidShape::Outline(vec![
+                [-50.0, -50.0],
+                [50.0, -50.0],
+                [-50.0, 50.0],
+            ])),
+            ..Default::default()
+        };
+        let half = 50.0 * std::f64::consts::SQRT_2;
+        let (low, high) = piece.vertical_range_at(Point2::new(40.0, 0.0)).unwrap();
+        assert!(
+            (low - (50.0 + 40.0 * std::f64::consts::SQRT_2)).abs() < 1e-6,
+            "{low}"
+        );
+        assert!((high - (50.0 + half)).abs() < 1e-6, "{high}");
+        let (low, _) = piece.vertical_range_at(Point2::new(-25.0, 0.0)).unwrap();
+        assert!(
+            (low - (50.0 - 25.0 * std::f64::consts::SQRT_2)).abs() < 1e-6,
+            "{low}"
+        );
+        assert!(piece.vertical_range_at(Point2::new(60.0, 0.0)).is_none());
     }
 
     #[test]
