@@ -7,11 +7,15 @@ mod ai;
 #[cfg(target_arch = "wasm32")]
 mod ai_web;
 mod app;
+mod brickwork;
 mod cabinets;
 mod camera_control;
 mod cutlist;
 mod dialogs;
+mod doortrim;
+mod drapes;
 mod ergonomics;
+mod estimate;
 mod files;
 #[cfg(not(target_arch = "wasm32"))]
 mod gpu;
@@ -20,8 +24,10 @@ mod icon;
 mod jobs;
 #[cfg(not(target_arch = "wasm32"))]
 mod library;
+mod painting;
 mod panels;
 mod photo;
+mod pour;
 mod preferences;
 #[cfg(target_arch = "wasm32")]
 mod recovery_web;
@@ -30,10 +36,14 @@ mod render_job;
 pub mod render_web;
 #[cfg(test)]
 mod screens;
+mod skirting;
+mod stretch;
 mod tabs;
 mod theme;
+mod tiling;
 mod video;
 mod view;
+mod wallpaper;
 
 use std::path::PathBuf;
 

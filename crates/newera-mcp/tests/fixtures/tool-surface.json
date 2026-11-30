@@ -4846,6 +4846,452 @@
     },
     "title": "Check the plumbing project"
   },
+  "quantities": {
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Count wallpaper"
+    },
+    "description": "Material estimate: what to buy for rooms and how to cut it (reply fields in the output schema). wallpaper: rolls; strips to each wall's height, pieces round doors and windows from offcuts, none behind built-ins, pattern matched. stretch_ceiling: film panels in the direction taking fewest, profile bars, corners, light platforms, pipe bypasses, the drop. tiles: floor and wall tiles straight, running or diagonal, cuts from offcuts, walls by room, adhesive, grout, spacers, waterproofing. skirting: boards round the walls, stopping at door casings and fixed units, joints hidden; fitted or mitred. door_trim: casings and jamb extensions of every door. curtains: rods, fabric, blinds per window. paint: walls, ceilings, primer, cans. screed: bags or cement and sand. concrete: slabs, columns, footings, steel. masonry: bricks, mortar, lintels. cuts=true lists every piece. cut_list counts the joinery's boards.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "bar_length": {
+          "description": "For `stretch_ceiling`, `skirting` and `door_trim`: length sold cm",
+          "type": "number"
+        },
+        "beams": {
+          "description": "For `concrete`: the beams drawn are concrete (default false)",
+          "type": "boolean"
+        },
+        "behind_bath": {
+          "description": "For `tiles`: under and behind a bathtub too",
+          "type": "boolean"
+        },
+        "behind_built_ins": {
+          "description": "For `wallpaper`, `tiles`, `skirting` and `paint`: behind built-in joinery too (default false)",
+          "type": "boolean"
+        },
+        "below_ceiling": {
+          "description": "For `wallpaper`: left bare under the ceiling cm: cornice, stretch-ceiling profile",
+          "type": "number"
+        },
+        "below_slab": {
+          "description": "For `stretch_ceiling`: least drop below the slab cm (default 5)",
+          "type": "number"
+        },
+        "board": {
+          "description": "For `skirting`: board [height, thickness] cm (default 8×2)",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "bond": {
+          "description": "For `tiles`: straight (default), running or diagonal",
+          "enum": [
+            "straight",
+            "running",
+            "diagonal"
+          ],
+          "type": "string"
+        },
+        "casing": {
+          "description": "For `skirting` and `door_trim`: door casing width cm (default 7)",
+          "type": "number"
+        },
+        "coats": {
+          "description": "For `paint`: coats (default 2)",
+          "type": "integer"
+        },
+        "cuts": {
+          "description": "Also give every piece",
+          "type": "boolean"
+        },
+        "dress": {
+          "description": "For `curtains`: of curtains, sheers, blinds (default the first two)",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "drop": {
+          "description": "For `wallpaper`: pattern shift between strips cm (half the repeat for a half-drop)",
+          "type": "number"
+        },
+        "drop_to": {
+          "description": "For `curtains`: to the floor (default) or sill",
+          "enum": [
+            "floor",
+            "sill"
+          ],
+          "type": "string"
+        },
+        "extension_widths": {
+          "description": "For `door_trim`: extension board widths cm (default 10, 15, 20)",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "film_width": {
+          "description": "For `stretch_ceiling`: widest film in one piece cm (default 320)",
+          "type": "number"
+        },
+        "floor_tile": {
+          "description": "For `tiles`: floor tile [w, h] cm (default 60×60; [0, 0] for no floor)",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "frame_depth": {
+          "description": "For `door_trim`: door frame depth cm (default 7)",
+          "type": "number"
+        },
+        "from": {
+          "description": "For `wallpaper` and `paint`: from this height up cm",
+          "type": "number"
+        },
+        "joint": {
+          "description": "For `tiles`: joint mm (default 2)",
+          "type": "number"
+        },
+        "passages": {
+          "description": "For `door_trim`: doorways with no door too (default false)",
+          "type": "boolean"
+        },
+        "repeat": {
+          "description": "For `wallpaper`: pattern repeat cm; 0 or none for no pattern to match",
+          "type": "number"
+        },
+        "reserve": {
+          "description": "For `tiles`: tiles bought for breakage % (default 5)",
+          "type": "number"
+        },
+        "rod_at": {
+          "description": "For `curtains`: rod on the ceiling (default) or window",
+          "enum": [
+            "ceiling",
+            "window"
+          ],
+          "type": "string"
+        },
+        "roll": {
+          "description": "For `wallpaper`: roll [width, length] cm (default 52×1000 in Brazil, else 53×1005)",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "rooms": {
+          "description": "Room ids, counted together (default: the storey's rooms each count usually takes)",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "spare": {
+          "description": "For `wallpaper`: rolls added beyond the cut (default 0)",
+          "type": "integer"
+        },
+        "splashback": {
+          "description": "For `wallpaper`: paper the kitchen splashback too (default false)",
+          "type": "boolean"
+        },
+        "start": {
+          "description": "For `tiles`: auto (default, fewest tiles), center or corner",
+          "enum": [
+            "auto",
+            "center",
+            "corner"
+          ],
+          "type": "string"
+        },
+        "system": {
+          "description": "For `skirting`: fitted (default, with parts) or mitred",
+          "enum": [
+            "fitted",
+            "mitred"
+          ],
+          "type": "string"
+        },
+        "thickness": {
+          "description": "For `screed`: thickness cm (default 5)",
+          "type": "number"
+        },
+        "tile_walls": {
+          "description": "For `tiles`: auto (default), full, splashback or none",
+          "enum": [
+            "auto",
+            "full",
+            "splashback",
+            "none"
+          ],
+          "type": "string"
+        },
+        "to": {
+          "description": "For `wallpaper`: paper up to this height cm (default the ceiling)",
+          "type": "number"
+        },
+        "trim": {
+          "description": "For `wallpaper`: allowance at each end of a piece cm (default 5)",
+          "type": "number"
+        },
+        "wall_tile": {
+          "description": "For `tiles`: wall tile [w, h] cm (default 60×30, laid lengthwise)",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "wall_to": {
+          "description": "For `tiles`: walls tiled up to this height cm (default the ceiling)",
+          "type": "number"
+        },
+        "walls": {
+          "description": "For `wallpaper`: only these walls (an accent wall)",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "what": {
+          "description": "`wallpaper` (default); `concrete` and `masonry` count the whole home",
+          "enum": [
+            "wallpaper",
+            "stretch_ceiling",
+            "tiles",
+            "skirting",
+            "door_trim",
+            "curtains",
+            "paint",
+            "screed",
+            "concrete",
+            "masonry"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "quantities",
+    "outputSchema": {
+      "properties": {
+        "adhesive_bags": {
+          "type": "integer"
+        },
+        "bag_kg": {
+          "type": "number"
+        },
+        "bar_cm": {
+          "type": "number"
+        },
+        "bars": {
+          "type": "integer"
+        },
+        "bars_at_least": {
+          "type": "integer"
+        },
+        "blinds": {
+          "type": "array"
+        },
+        "brackets": {
+          "type": "integer"
+        },
+        "caps": {
+          "type": "array"
+        },
+        "casings": {
+          "type": "array"
+        },
+        "ceiling_paint": {
+          "type": "object"
+        },
+        "ceilings": {
+          "type": "array"
+        },
+        "cm": {
+          "type": "number"
+        },
+        "corners": {
+          "type": "array"
+        },
+        "curtain_m": {
+          "type": "number"
+        },
+        "cuts": {
+          "type": "array"
+        },
+        "doors": {
+          "type": "array"
+        },
+        "edge_strip_m": {
+          "type": "number"
+        },
+        "extensions": {
+          "type": "array"
+        },
+        "faces": {
+          "type": "array"
+        },
+        "fasteners": {
+          "type": "integer"
+        },
+        "film_m2": {
+          "type": "number"
+        },
+        "floor": {
+          "type": "object"
+        },
+        "grout_pack_kg": {
+          "type": "number"
+        },
+        "grout_packs": {
+          "type": "integer"
+        },
+        "hidden": {
+          "type": "array"
+        },
+        "hooks": {
+          "type": "integer"
+        },
+        "joints": {
+          "type": "array"
+        },
+        "laid": {
+          "type": "array"
+        },
+        "left_out": {
+          "type": "array"
+        },
+        "lintels_m": {
+          "type": "number"
+        },
+        "m": {
+          "type": "number"
+        },
+        "m2": {
+          "type": "number"
+        },
+        "m3": {
+          "type": "number"
+        },
+        "mix_bags": {
+          "type": "array"
+        },
+        "not_laid": {
+          "type": "array"
+        },
+        "paper_m2": {
+          "type": "number"
+        },
+        "perimeter_m": {
+          "type": "number"
+        },
+        "pipes": {
+          "type": "array"
+        },
+        "platforms": {
+          "type": "array"
+        },
+        "pours": {
+          "type": "array"
+        },
+        "primer": {
+          "type": "object"
+        },
+        "rods": {
+          "type": "array"
+        },
+        "roll": {
+          "type": "array"
+        },
+        "rolls": {
+          "type": "integer"
+        },
+        "rolls_at_least": {
+          "type": "integer"
+        },
+        "rooms": {
+          "type": "array"
+        },
+        "runs": {
+          "type": "array"
+        },
+        "seams_m": {
+          "type": "number"
+        },
+        "sheer_m": {
+          "type": "number"
+        },
+        "site_mix": {
+          "type": "object"
+        },
+        "skipped": {
+          "type": "array"
+        },
+        "spacers": {
+          "type": "integer"
+        },
+        "steel_kg": {
+          "type": "number"
+        },
+        "strips": {
+          "type": "integer"
+        },
+        "surfaces": {
+          "type": "array"
+        },
+        "system": {
+          "type": "string"
+        },
+        "tape_m": {
+          "type": "number"
+        },
+        "too_long": {
+          "type": "array"
+        },
+        "tubes": {
+          "type": "integer"
+        },
+        "units": {
+          "type": "array"
+        },
+        "wall_paint": {
+          "type": "object"
+        },
+        "walls": {
+          "type": "object"
+        },
+        "waste": {
+          "type": "number"
+        },
+        "waterproofing_m2": {
+          "type": "number"
+        },
+        "what": {
+          "type": "string"
+        },
+        "windows": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "what"
+      ],
+      "type": "object"
+    },
+    "title": "Count wallpaper"
+  },
   "render_3d": {
     "annotations": {
       "openWorldHint": false,
