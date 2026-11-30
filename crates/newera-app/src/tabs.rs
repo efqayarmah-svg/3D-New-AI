@@ -462,8 +462,7 @@ fn disciplines(app: &mut NewEraApp, ui: &mut egui::Ui) {
         app.set_dialog(Dialog::Electrical);
     }
     if quantities {
-        let rows = quantity_rows(app.document.read().home());
-        app.set_dialog(Dialog::Quantities(rows));
+        crate::estimate::open(app, crate::estimate::Tab::Installations);
     }
 }
 

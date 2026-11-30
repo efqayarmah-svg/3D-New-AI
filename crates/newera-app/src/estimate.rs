@@ -1,0 +1,228 @@
+//! "Quantitativos": every count of what to buy, in one window. Each tab is
+//! one count read from the plan — the wallpaper the rooms take, their
+//! stretch ceilings, tiles, skirting and door trim, the boards
+//! the joinery is cut from, the points and lines of the electrical and
+//! plumbing projects — so that what a home takes is found in one place,
+//! whichever count is asked for.
+
+use eframe::egui::{self, RichText};
+
+use crate::app::NewEraApp;
+use crate::cutlist::CutListWindow;
+use crate::icon;
+use crate::wallpaper::WallpaperTab;
+
+/// A count of the window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Tab {
+    /// Rolls of wallpaper for the rooms.
+    Wallpaper,
+    /// Film, profile and platforms of stretch ceilings.
+    Ceiling,
+    /// Floor and wall tiles, adhesive, grout and waterproofing.
+    Tiles,
+    /// Skirting boards, corners, joints and their parts.
+    Skirting,
+    /// Door casings and jamb extensions.
+    DoorTrim,
+    /// The joinery's boards: the cut list.
+    Joinery,
+    /// Points and lines of the electrical and plumbing projects.
+    Installations,
+}
+
+impl Tab {
+    pub(crate) const ALL: [Self; 7] = [
+        Self::Wallpaper,
+        Self::Ceiling,
+        Self::Tiles,
+        Self::Skirting,
+        Self::DoorTrim,
+        Self::Joinery,
+        Self::Installations,
+    ];
+
+    /// The tab's name, in the window's language.
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            Self::Wallpaper => crate::i18n::tr("Papel de parede"),
+            Self::Ceiling => crate::i18n::tr("Teto tensionado"),
+            Self::Tiles => crate::i18n::tr("Pisos e azulejos"),
+            Self::Skirting => crate::i18n::tr("Rodapé"),
+            Self::DoorTrim => crate::i18n::tr("Guarnições e batentes"),
+            Self::Joinery => crate::i18n::tr("Marcenaria"),
+            Self::Installations => crate::i18n::tr("Instalações"),
+        }
+    }
+}
+
+/// The window: which tab is shown, and each tab's choices.
+#[derive(Debug)]
+pub(crate) struct EstimateWindow {
+    pub(crate) tab: Tab,
+    pub(crate) wallpaper: WallpaperTab,
+    pub(crate) ceiling: crate::stretch::CeilingTab,
+    pub(crate) tiles: crate::tiling::TilesTab,
+    pub(crate) skirting: crate::skirting::SkirtingTab,
+    pub(crate) door_trim: crate::doortrim::DoorTrimTab,
+    pub(crate) cut_list: CutListWindow,
+}
+
+/// Opens the window on `tab`, or brings it to that tab when already open.
+pub(crate) fn open(app: &mut NewEraApp, tab: Tab) {
+    if let Some(window) = &mut app.estimate {
+        window.tab = tab;
+        return;
+    }
+    let wallpaper = WallpaperTab::new(app.document.read().home());
+    let tiles = crate::tiling::TilesTab::new(app.document.read().home());
+    app.estimate = Some(EstimateWindow {
+        tab,
+        wallpaper,
+        ceiling: crate::stretch::CeilingTab::default(),
+        tiles,
+        skirting: crate::skirting::SkirtingTab::default(),
+        door_trim: crate::doortrim::DoorTrimTab::default(),
+        cut_list: CutListWindow::default(),
+    });
+}
+
+/// Forgets the rooms picked in every tab and the counts made: another
+/// project has replaced the one they belong to, and its rooms may have the
+/// same ids. The choices of paper, film and the rest stay.
+pub(crate) fn forget_rooms(app: &mut NewEraApp) {
+    if let Some(window) = &mut app.estimate {
+        window.wallpaper.forget();
+        window.ceiling.forget();
+        window.tiles.forget();
+        window.skirting.forget();
+        window.door_trim.forget();
+    }
+}
+
+/// Draws the window while it is open, then writes the file a tab asked for.
+pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context) {
+    let Some(mut window) = app.estimate.take() else {
+        return;
+    };
+    let mut open = true;
+    let mut save_wallpaper = false;
+    let mut save_ceiling = false;
+    let mut save_tiles = false;
+    let mut save_skirting = false;
+    let mut save_door_trim = false;
+    let mut save_cut_list = None;
+    egui::Window::new(format!(
+        "{} {}",
+        icon::CALCULATOR,
+        crate::i18n::tr("Quantitativos")
+    ))
+    .id(egui::Id::unique("quantities-window"))
+    .open(&mut open)
+    .default_width(580.0)
+    .show(ctx, |ui| {
+        ui.horizontal(|ui| {
+            for tab in Tab::ALL {
+                if ui
+                    .selectable_label(window.tab == tab, tab.label())
+                    .clicked()
+                {
+                    window.tab = tab;
+                }
+            }
+        });
+        ui.separator();
+        match window.tab {
+            Tab::Wallpaper => {
+                save_wallpaper = crate::wallpaper::body(app, ui, &mut window.wallpaper);
+            }
+            Tab::Ceiling => save_ceiling = crate::stretch::body(app, ui, &mut window.ceiling),
+            Tab::Tiles => save_tiles = crate::tiling::body(app, ui, &mut window.tiles),
+            Tab::Skirting => {
+                save_skirting = crate::skirting::body(app, ui, &mut window.skirting);
+            }
+            Tab::DoorTrim => {
+                save_door_trim = crate::doortrim::body(app, ui, &mut window.door_trim);
+            }
+            Tab::Joinery => save_cut_list = crate::cutlist::body(app, ui, &mut window.cut_list),
+            Tab::Installations => installations(app, ui),
+        }
+    });
+    if save_wallpaper {
+        crate::wallpaper::export(app, &mut window.wallpaper);
+    }
+    if save_ceiling {
+        crate::stretch::export(app, &mut window.ceiling);
+    }
+    if save_tiles {
+        crate::tiling::export(app, &mut window.tiles);
+    }
+    if save_skirting {
+        crate::skirting::export(app, &mut window.skirting);
+    }
+    if save_door_trim {
+        crate::doortrim::export(app, &mut window.door_trim);
+    }
+    if let Some(format) = save_cut_list {
+        crate::cutlist::export(app, &mut window.cut_list, format);
+    }
+    if open {
+        app.estimate = Some(window);
+    }
+}
+
+/// The "Instalações" tab: the electrical and plumbing points by kind, and
+/// the length of each project's lines.
+fn installations(app: &NewEraApp, ui: &mut egui::Ui) {
+    let unit = app.unit();
+    let (rows, lengths) = {
+        let doc = app.document.read();
+        let home = doc.home();
+        let lengths: Vec<(newera_core::Discipline, f64)> = newera_core::Discipline::ALL
+            .iter()
+            .map(|d| {
+                let total = home
+                    .polylines
+                    .iter()
+                    .filter(|p| p.discipline == Some(*d))
+                    .map(|p| {
+                        p.points
+                            .windows(2)
+                            .map(|s| s[0].distance(s[1]))
+                            .sum::<f64>()
+                    })
+                    .sum();
+                (*d, total)
+            })
+            .collect();
+        (crate::tabs::quantity_rows(home), lengths)
+    };
+    egui::ScrollArea::vertical()
+        .max_height(520.0)
+        .show(ui, |ui| {
+            for d in newera_core::Discipline::ALL {
+                ui.strong(crate::i18n::tr(d.name()));
+                let mine: Vec<_> = rows.iter().filter(|r| r.discipline == d).collect();
+                if mine.is_empty() {
+                    ui.weak(crate::i18n::tr("Nenhum ponto"));
+                }
+                egui::Grid::new(format!("q-{d:?}"))
+                    .striped(true)
+                    .show(ui, |ui| {
+                        for row in mine {
+                            ui.label(&row.name);
+                            ui.label(RichText::new(row.count.to_string()).strong());
+                            ui.end_row();
+                        }
+                        if let Some((_, length)) = lengths.iter().find(|(x, _)| *x == d)
+                            && *length > 0.0
+                        {
+                            ui.label(crate::i18n::tr("Linhas (tubulação / eletroduto)"));
+                            ui.label(RichText::new(unit.format_length(*length)).strong());
+                            ui.end_row();
+                        }
+                    });
+                ui.add_space(8.0);
+            }
+        });
+}
