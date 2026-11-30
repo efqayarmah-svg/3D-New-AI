@@ -1,5 +1,5 @@
 {
-  "total": 124796,
+  "total": 130670,
   "tools": {
     "accept": {
       "total": 1360,
@@ -282,6 +282,12 @@
       "description": 702,
       "input": 163,
       "output": 274
+    },
+    "quantities": {
+      "total": 5882,
+      "description": 1091,
+      "input": 3621,
+      "output": 991
     },
     "render_3d": {
       "total": 2897,

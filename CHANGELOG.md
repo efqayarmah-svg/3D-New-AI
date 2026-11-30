@@ -14,6 +14,20 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Wallpaper quantities: the new `quantities` tool and the "Papel de parede" tab of
+  "Quantitativos…" in the editor (Planta menu) count the rolls the rooms take and say how to
+  cut them. Each wall face the room sees is measured corner to corner, whether the room was
+  drawn on the walls' centerlines or on their faces, with its ceiling height (sloping ceilings
+  too); strips one roll wide are cut to that height plus a trim allowance, and a strip lying
+  wholly over a window or a door becomes the short pieces above and below it. Built-in joinery and fitted
+  cabinets hide the wall behind them, and the splashback between base and wall cabinets is
+  left bare, unless asked. A pattern is matched straight or half-drop: every piece starts on
+  the roll where the pattern is at its phase on the wall, and the pieces are cut longest
+  first, each from the stretch of paper that loses least, so the short ones come from the
+  offcuts. The reply gives the rolls, the least they could be with no waste, m² of wall and of
+  paper, and with `cuts` every piece's roll and place; the editor saves the cutting plan as
+  CSV. Bathrooms, laundries, balconies and outdoor rooms are left out unless named. The
+  usual roll is 0.52 × 10 m in Brazil and 0.53 × 10.05 m elsewhere.
 - The editor speaks Russian: pick "Русский" in Ajuda › Idioma / Language, or let it follow a
   `ru_*` system locale (`NEWERA_LANG=ru`). Every label and the catalog are translated, and counts
   agree with their number as in Ukrainian: "1 стена", "3 стены", "5 стен".
@@ -24,6 +38,45 @@ All notable changes to this project are documented here. The format follows
 - GitHub Sponsors: a Sponsor button on the repository (`.github/FUNDING.yml`), sponsor badges
   and a Sponsors section in both READMEs, and GitHub Sponsors next to Buy Me a Coffee on the
   support page.
+- Stretch ceilings: `quantities` with `what=stretch_ceiling` and the "Teto tensionado" tab of
+  "Quantitativos…" count, for each room inside its walls, the film panels (laid along the
+  room's own walls the way that takes the fewest panels, then the least film, then the
+  shortest seams: seamless when the room is no wider than the film, 3.2 m by default), the
+  welded seams, the perimeter profile cut from bars with the short ends from the offcuts, the
+  masking insert, the fasteners, the inside and outside corners, a mounting platform for
+  every light on the ceiling (a ring for a spot, a frame for a panel, a hook plate for a
+  pendant or a ceiling light) and a bypass for every pipe through it. The film hangs 5 cm
+  below the slab, more where recessed spots (7 cm) or panels (6 cm) need it, and the reply
+  says the finished height; on a sloping slab the panels, the seams, the area and the profile
+  are measured on the slope, each band of film as wide as the steepest plane under it allows, and a light counts as on the ceiling by the slab right above it. A stair's
+  void to the storey above takes no film and gets profile round it; a pipe gets a bypass only
+  if it goes through the film. Parts of a room a band of film crosses apart, like the arms of
+  a U, are panels of their own; a last band too narrow to weld shares the width with the one
+  before it when both halves still fit the film, and film goes only where the slab is known. The editor saves the shopping list as CSV.
+- Tiles: `quantities` with `what=tiles` and the "Pisos e azulejos" tab of "Quantitativos…"
+  count the floor and wall tiles of the rooms. Each surface is laid as a grid with its joints,
+  straight, in a running bond or on the diagonal, squared to the room's longest wall and
+  started from the centre or a corner, whichever takes fewer tiles; every cell the surface
+  fills is a whole tile and every other one a piece, cut from what earlier cuts left when it
+  fits (two diagonal edge triangles from one tile, when each lies within half of it clear of the
+  saw's cut). Walls are tiled by what the room is: wet
+  rooms floor to ceiling, kitchens on the splashback between counter and wall cabinets (each
+  stretch of counter up to the cabinet over it, 60 cm where there is none). No
+  floor tiles under a bathtub or the parts of fitted joinery standing on the floor or over a
+  stair's void, no wall tiles behind a
+  bathtub below its rim, unless asked. The count adds the reserve for breakage, boxes when their m² is given,
+  adhesive by tile size, grout by the joints' volume, spacers, and the waterproofing of wet
+  rooms (named so, or with a bath or a shower on their storey): the floor, a skirt up the
+  walls and the walls of the shower or bath up to 1.8 m. Cells no wall crosses are counted
+  without clipping, so small tiles count fast. The editor saves the shopping list as CSV.
+
+### Changed
+
+- "Quantitativos…" (Planta menu) is one window for every count of what to buy, a tab each:
+  "Papel de parede", "Marcenaria" (the cut list, as "Lista de corte…" had it) and
+  "Instalações" (the electrical and plumbing points and line lengths the "Quantitativos"
+  button of the projects bar showed in a dialog). "Lista de corte…" and that button open it
+  on their tab.
 
 ## [3.4.1] - 2026-11-26
 
