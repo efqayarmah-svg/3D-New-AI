@@ -1,0 +1,19 @@
+[package]
+name = "newera-quantities"
+description = "Material quantities for 3D New Era AI: wallpaper rolls cut around doors, windows and built-in joinery, with pattern match and offcuts reused"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+geo = "0.33.1"
+newera-core.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -109,7 +109,7 @@ impl CutListWindow {
 
 /// A file the list is written as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Format {
+pub(crate) enum Format {
     Csv,
     Dxf,
     Svg,
@@ -169,11 +169,14 @@ fn parse_mm(text: &str) -> Option<f64> {
     text.trim().replace(',', ".").parse().ok()
 }
 
-/// Draws the window while it is open, and writes the file a button asked for.
-pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context) {
-    let Some(mut window) = app.cut_list.take() else {
-        return;
-    };
+/// The "Marcenaria" tab of the quantities window: the stock, the boards by
+/// material and the buttons that save the list. Gives back the file a
+/// button asked for, written by [`export`] once the window is drawn.
+pub(crate) fn body(
+    app: &NewEraApp,
+    ui: &mut egui::Ui,
+    window: &mut CutListWindow,
+) -> Option<Format> {
     let read = window.read(app);
     let names: std::collections::HashMap<newera_core::FurnitureId, String> = app
         .document
@@ -183,75 +186,64 @@ pub(crate) fn show(app: &mut NewEraApp, ctx: &egui::Context) {
         .iter()
         .map(|f| (f.id, f.name.clone()))
         .collect();
-    let mut open = true;
     let mut export: Option<Format> = None;
-    egui::Window::new(format!(
-        "{} {}",
-        icon::LIST_NUMBERS,
-        crate::i18n::tr("Lista de corte")
-    ))
-    .open(&mut open)
-    .default_width(560.0)
-    .show(ctx, |ui| {
-        stock_choices(ui, &mut window);
-        ui.separator();
-        match &read {
-            Err(err) => {
-                ui.colored_label(egui::Color32::from_rgb(200, 60, 50), format!("⚠ {err}"));
-            }
-            Ok(read) if read.found.is_empty() => {
-                ui.weak(crate::i18n::tr(
-                    "Nenhuma marcenaria neste pavimento: crie armários (Planta → Armários na parede…) ou desenhe um grupo com chapas.",
-                ));
-            }
-            Ok(read) => {
-                ui.label(crate::i18n::fill(
-                    "{} e {}.",
-                    &[
-                        &crate::i18n::count_of(
-                            "{} peça de marcenaria|{} peças de marcenaria",
-                            read.found.builds as u64,
-                        ),
-                        &crate::i18n::count_of(
-                            "{} grupo desenhado|{} grupos desenhados",
-                            read.found.drawn.len() as u64,
-                        ),
-                    ],
-                ));
-                egui::ScrollArea::vertical()
-                    .max_height(420.0)
-                    .show(ui, |ui| boards(ui, read, &names));
-                sheet_warnings(ui, &read.used);
-                ui.separator();
-                ui.horizontal(|ui| {
-                    ui.label(crate::i18n::tr("Salvar como"));
-                    for format in [Format::Csv, Format::Dxf, Format::Svg] {
-                        if ui
-                            .button(format!(
-                                "{} {}",
-                                icon::EXPORT,
-                                format.ext().to_uppercase()
-                            ))
-                            .clicked()
-                        {
-                            export = Some(format);
-                        }
-                    }
-                });
-                ui.weak(crate::i18n::tr(
-                    "CSV: a tabela para a planilha ou o serviço de corte. DXF e SVG: as peças dispostas nas chapas, para a seccionadora ou o CNC.",
-                ));
-            }
+    stock_choices(ui, window);
+    ui.separator();
+    match &read {
+        Err(err) => {
+            ui.colored_label(egui::Color32::from_rgb(200, 60, 50), format!("⚠ {err}"));
         }
-    });
-    if let (Some(format), Ok(read)) = (export, &read) {
-        match format.bytes(read, &window.stock()) {
-            Ok(bytes) => save(app, format, bytes),
-            Err(err) => app.set_status(crate::i18n::fill("⚠ Não foi possível salvar: {}", &[&err])),
+        Ok(read) if read.found.is_empty() => {
+            ui.weak(crate::i18n::tr(
+                "Nenhuma marcenaria neste pavimento: crie armários (Planta → Armários na parede…) ou desenhe um grupo com chapas.",
+            ));
+        }
+        Ok(read) => {
+            ui.label(crate::i18n::fill(
+                "{} e {}.",
+                &[
+                    &crate::i18n::count_of(
+                        "{} peça de marcenaria|{} peças de marcenaria",
+                        read.found.builds as u64,
+                    ),
+                    &crate::i18n::count_of(
+                        "{} grupo desenhado|{} grupos desenhados",
+                        read.found.drawn.len() as u64,
+                    ),
+                ],
+            ));
+            egui::ScrollArea::vertical()
+                .max_height(420.0)
+                .show(ui, |ui| boards(ui, read, &names));
+            sheet_warnings(ui, &read.used);
+            ui.separator();
+            ui.horizontal(|ui| {
+                ui.label(crate::i18n::tr("Salvar como"));
+                for format in [Format::Csv, Format::Dxf, Format::Svg] {
+                    if ui
+                        .button(format!("{} {}", icon::EXPORT, format.ext().to_uppercase()))
+                        .clicked()
+                    {
+                        export = Some(format);
+                    }
+                }
+            });
+            ui.weak(crate::i18n::tr(
+                "CSV: a tabela para a planilha ou o serviço de corte. DXF e SVG: as peças dispostas nas chapas, para a seccionadora ou o CNC.",
+            ));
         }
     }
-    if open {
-        app.cut_list = Some(window);
+    export
+}
+
+/// Writes the file a button of [`body`] asked for.
+pub(crate) fn export(app: &mut NewEraApp, window: &mut CutListWindow, format: Format) {
+    let Ok(read) = window.read(app) else {
+        return;
+    };
+    match format.bytes(&read, &window.stock()) {
+        Ok(bytes) => save(app, format, bytes),
+        Err(err) => app.set_status(crate::i18n::fill("⚠ Não foi possível salvar: {}", &[&err])),
     }
 }
 
@@ -473,13 +465,18 @@ mod tests {
         h.run_steps(2);
         h.get_by_label_contains("Lista de corte").click();
         h.run_steps(3);
-        assert!(h.state().cut_list.is_some(), "the window is open");
+        let tab = h.state().estimate.as_ref().map(|w| w.tab);
+        assert_eq!(
+            tab,
+            Some(crate::estimate::Tab::Joinery),
+            "the window is open"
+        );
         h.get_by_label_contains("MDF 18");
         h.get_by_label(&format!("{} CSV", icon::EXPORT));
         let before = {
-            let mut window = h.state_mut().cut_list.take().unwrap();
-            let read = window.read(h.state()).unwrap();
-            h.state_mut().cut_list = Some(window);
+            let mut window = h.state_mut().estimate.take().unwrap();
+            let read = window.cut_list.read(h.state()).unwrap();
+            h.state_mut().estimate = Some(window);
             read
         };
         assert!(before.found.builds > 0);
@@ -491,9 +488,9 @@ mod tests {
         );
         assert!(used(&before).oversize.is_empty(), "{:?}", before.used);
         // A sheet four times smaller takes more of them.
-        h.state_mut().cut_list.as_mut().unwrap().sheet = Some([1375.0, 915.0]);
-        let mut window = h.state_mut().cut_list.take().unwrap();
-        let after = window.read(h.state()).unwrap();
+        h.state_mut().estimate.as_mut().unwrap().cut_list.sheet = Some([1375.0, 915.0]);
+        let mut window = h.state_mut().estimate.take().unwrap();
+        let after = window.cut_list.read(h.state()).unwrap();
         let total = |r: &Read| used(r).sheets.iter().map(|(_, n)| n).sum::<u32>();
         assert!(
             total(&after) > total(&before),
@@ -501,12 +498,13 @@ mod tests {
             before.used,
             after.used
         );
-        let csv = String::from_utf8(Format::Csv.bytes(&after, &window.stock()).unwrap()).unwrap();
+        let csv = String::from_utf8(Format::Csv.bytes(&after, &window.cut_list.stock()).unwrap())
+            .unwrap();
         assert!(csv.contains("MDF 18"), "{csv}");
         // A sheet smaller than a cabinet's side says so on screen, before the
         // file reaches the saw.
-        window.sheet = Some([500.0, 500.0]);
-        h.state_mut().cut_list = Some(window);
+        window.cut_list.sheet = Some([500.0, 500.0]);
+        h.state_mut().estimate = Some(window);
         h.run_steps(3);
         h.get_by_label_contains("Maior que a chapa");
     }

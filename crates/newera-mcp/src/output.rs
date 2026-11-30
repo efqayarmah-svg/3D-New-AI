@@ -820,6 +820,182 @@ pub(crate) fn schema(name: &str) -> Option<Value> {
             &["rows"],
         ),
         "cut_list" => shape(&cut_list_fields(), &["rows", "hardware", "sources"]),
+        "quantities" => shape(
+            &[
+                (
+                    "what",
+                    text(
+                        "What was counted: wallpaper, stretch_ceiling, tiles, skirting, door_trim, curtains, paint, screed or concrete",
+                    ),
+                ),
+                ("roll", list("Roll [width, length] cm")),
+                ("rolls", int("Rolls to buy, the spare included")),
+                ("rolls_at_least", int("Rolls if no centimetre were lost")),
+                ("m2", num("Wall papered, m²")),
+                ("paper_m2", num("Paper bought, m²")),
+                ("waste", num("Share of the paper thrown away, 0-1")),
+                ("strips", int("Strips hung")),
+                ("faces", list("[room, wall, cm, m², strips]")),
+                (
+                    "hidden",
+                    list(
+                        "Not papered: [wall, id, door|window|passage|built_in, x0, x1, z0, z1 cm]",
+                    ),
+                ),
+                (
+                    "left_out",
+                    list("Wet or outdoor rooms not counted: [room, name]"),
+                ),
+                ("skipped", list("Not measured: [room, wall, why]")),
+                (
+                    "cuts",
+                    list(
+                        "cuts=true: wallpaper [roll, at cm, length cm, face (index in faces), wall, strip x cm, z0, z1, offcut]; profile and skirting [bar, at, cm, room]; door_trim [casing|extension, board width, length, at, cm, door]",
+                    ),
+                ),
+                (
+                    "film_m2",
+                    num("stretch_ceiling: film; screed: separating film, m²"),
+                ),
+                ("seams_m", num("stretch_ceiling: welded seams, m")),
+                ("perimeter_m", num("stretch_ceiling: profile and insert, m")),
+                (
+                    "bars",
+                    int("stretch_ceiling, skirting: bars or boards to buy"),
+                ),
+                (
+                    "bars_at_least",
+                    int("stretch_ceiling, skirting: bars if nothing were lost"),
+                ),
+                ("bar_cm", num("stretch_ceiling, skirting: bar length, cm")),
+                (
+                    "corners",
+                    list("stretch_ceiling, skirting: [inside, outside] corners"),
+                ),
+                (
+                    "fasteners",
+                    int("stretch_ceiling, fitted skirting: fasteners"),
+                ),
+                ("system", text("skirting: fitted or mitred")),
+                ("m", num("skirting: length on the walls, m")),
+                (
+                    "joints",
+                    list(
+                        "skirting: [joints (a connector each if fitted), hidden behind furniture]",
+                    ),
+                ),
+                (
+                    "caps",
+                    list("fitted skirting: end caps [left, right] seen from the room"),
+                ),
+                ("tubes", int("mitred skirting: adhesive cartridges")),
+                (
+                    "rooms",
+                    list(
+                        "skirting: [room, m, inside corners, outside corners, door ends, fixed-unit ends, joints, hidden joints]; paint: [room, walls m², reveals m², ceiling m²]",
+                    ),
+                ),
+                (
+                    "doors",
+                    list(
+                        "door_trim: [door, wall, rooms, [w, h] cm, wall cm, casing sides, extension [need cm, board cm, boards across]|null]",
+                    ),
+                ),
+                ("casings", list("door_trim: [lengths to buy, length cm]")),
+                (
+                    "extensions",
+                    list("door_trim: [[board width cm, lengths to buy, length cm]]"),
+                ),
+                (
+                    "too_long",
+                    list("door_trim: pieces longer than the length sold: [door, cm]"),
+                ),
+                (
+                    "windows",
+                    list(
+                        "curtains: [window, room, wall, [w, sill, top] cm, [rod, rod bought] cm, drop cm, curtain [panels, panel cm]|null, blind [w, h]|null]",
+                    ),
+                ),
+                ("rods", list("curtains: rods by length [cm, count]")),
+                ("curtain_m", num("curtains: curtain fabric, m")),
+                ("sheer_m", num("curtains: sheer fabric, m")),
+                ("tape_m", num("curtains: heading tape, m")),
+                ("hooks", int("curtains: hooks")),
+                ("brackets", int("curtains: rod brackets")),
+                (
+                    "blinds",
+                    list("curtains: blinds by size [[w, h] cm, count]"),
+                ),
+                (
+                    "wall_paint",
+                    object("paint: {m2, litres, cans [[litres, count]]} for walls and reveals"),
+                ),
+                (
+                    "ceiling_paint",
+                    object("paint: the ceilings, as wall_paint"),
+                ),
+                ("primer", object("paint: primer under both, as wall_paint")),
+                ("cm", num("screed: thickness, cm")),
+                ("m3", num("screed, concrete: volume with the loss, m³")),
+                (
+                    "site_mix",
+                    object(
+                        "screed, concrete: to mix on site {cement_bags [n, kg], sand_m3, gravel_m3, water_l}",
+                    ),
+                ),
+                ("mix_bags", list("screed: ready mix [bags, kg a bag]")),
+                ("edge_strip_m", num("screed: edge strip, m")),
+                (
+                    "pours",
+                    list("concrete: [slab|column|beam|footing, storey|null, count, m³]"),
+                ),
+                (
+                    "steel_kg",
+                    num("concrete: steel by the usual weight per element, kg"),
+                ),
+                (
+                    "runs",
+                    list(
+                        "skirting, cuts=true: [room, wall|null, cm, board cm, left end, right end, joints [cm from left]]",
+                    ),
+                ),
+                (
+                    "ceilings",
+                    list(
+                        "stretch_ceiling: [room, m², perimeter m, panels [[w,l] cm], film m², seams m, drop cm, height cm, \"sloping\"?]",
+                    ),
+                ),
+                (
+                    "platforms",
+                    list("stretch_ceiling: [room, round Ø|square wxd|hook, count] for the lights"),
+                ),
+                (
+                    "pipes",
+                    list("stretch_ceiling: pipes through it, bypass each: [room, id]"),
+                ),
+                (
+                    "floor",
+                    object(
+                        "tiles: {m2, whole, cut, tiles, buy (with reserve), adhesive_kg, grout_kg}",
+                    ),
+                ),
+                ("walls", object("tiles: the walls, as floor")),
+                (
+                    "surfaces",
+                    list("tiles: [room, floor|wall, m², whole, cut, start]"),
+                ),
+                (
+                    "waterproofing_m2",
+                    num("tiles: wet-room floors, skirts and shower walls, m²"),
+                ),
+                ("adhesive_bags", int("tiles: adhesive bags")),
+                ("bag_kg", num("tiles: adhesive bag, kg")),
+                ("grout_packs", int("tiles: grout packs")),
+                ("grout_pack_kg", num("tiles: grout pack, kg")),
+                ("spacers", int("tiles: about one spacer per tile")),
+            ],
+            &["what"],
+        ),
         // A plan answers an `ok` line; a cut list, its rows as written.
         "export" => {
             let mut fields = ok_fields();
@@ -1340,6 +1516,18 @@ mod tests {
             ("disciplines", json!({})),
             ("layout", json!({})),
             ("ergonomics", json!({})),
+            ("quantities", json!({"cuts": true})),
+            (
+                "quantities",
+                json!({"what": "stretch_ceiling", "cuts": true}),
+            ),
+            ("quantities", json!({"what": "tiles", "rooms": ["r5"]})),
+            ("quantities", json!({"what": "skirting", "cuts": true})),
+            ("quantities", json!({"what": "door_trim", "cuts": true})),
+            ("quantities", json!({"what": "curtains"})),
+            ("quantities", json!({"what": "paint"})),
+            ("quantities", json!({"what": "screed"})),
+            ("quantities", json!({"what": "concrete"})),
             ("electrical", json!({})),
             ("plumbing", json!({})),
             ("lighting", json!({})),

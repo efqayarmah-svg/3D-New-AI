@@ -214,6 +214,28 @@ fotos com path tracing. Todas as imagens saíram do próprio editor.
 - **Marcenaria que a oficina consegue fazer.** Armários, guarda-roupas, painéis ripados,
   bancadas com recortes exatos de cuba e cooktop, sancas com LED e sofás modulares, com
   lista de corte em CSV ou DXF/SVG.
+- **O que comprar, num lugar só.** `quantities` (e *Planta → Quantitativos…*, uma janela
+  para todas as contas: papel de parede, lista de corte da marcenaria, pontos de elétrica e
+  hidráulica) calcula os rolos de papel de parede de cada cômodo: faixas na altura de cada
+  parede, pedaços acima de portas e janelas tirados das sobras, encaixe da estampa (reto ou
+  desencontrado), nada atrás da marcenaria, e o plano de corte rolo a rolo em CSV; e o teto
+  tensionado: panos de filme numa direção por cômodo, a que pede menos panos, barras de
+  perfil, cantos, uma plataforma para cada luminária e a altura final do teto; e pisos e
+  azulejos: paginação reta,
+  amarrada ou diagonal a partir do início que gasta menos, recortes das sobras, argamassa,
+  rejunte, espaçadores e impermeabilização das áreas molhadas; e rodapé: barras em volta das
+  paredes, parando nas guarnições das portas e nas peças fixas, contornando o requadro dos
+  vãos sem porta, com as junções atrás dos móveis e os cantos, conectores e terminais do
+  sistema de encaixe ou os cortes a 45° e a cola do colado; e guarnições e batentes: as
+  guarnições de cada lado de cada porta e os aumentos de batente onde a parede é mais funda
+  que o batente; e cortinas e persianas: o varão passando da janela (nunca da parede), o
+  tecido da cortina e do voal pelo franzido e pela largura do tecido, fita franzidora,
+  ganchos e a persiana na medida do vão; e pintura: paredes até o teto menos portas, janelas
+  e marcenaria, os requadros das janelas, tetos na inclinação, demãos, fundo preparador e a
+  combinação de latas que sobra menos; e contrapiso e concreto: o contrapiso dos cômodos em
+  sacos de argamassa pronta ou cimento e areia, com lona e fita de borda, e o concreto das
+  lajes de cada pavimento, dos pilares e das sapatas, com o traço na obra e a taxa usual de
+  aço.
 - **Conferido para quem vai morar.** Revisão de ergonomia (circulação, camas e banheiros
   por pessoa, triângulo da cozinha, giro de cadeira de rodas) e lux por cômodo por
   fotometria, cada achado ligado à [norma de origem](docs/STANDARDS.md) e com a correção
