@@ -214,6 +214,11 @@ fotos com path tracing. Todas as imagens saíram do próprio editor.
 - **Marcenaria que a oficina consegue fazer.** Armários, guarda-roupas, painéis ripados,
   bancadas com recortes exatos de cuba e cooktop, sancas com LED e sofás modulares, com
   lista de corte em CSV ou DXF/SVG.
+- **O que comprar, num lugar só.** `quantities` (e *Planta → Quantitativos…*, uma janela
+  para todas as contas: papel de parede, lista de corte da marcenaria, pontos de elétrica e
+  hidráulica) calcula os rolos de papel de parede de cada cômodo: faixas na altura de cada
+  parede, pedaços acima de portas e janelas tirados das sobras, encaixe da estampa (reto ou
+  desencontrado), nada atrás da marcenaria, e o plano de corte rolo a rolo em CSV.
 - **Conferido para quem vai morar.** Revisão de ergonomia (circulação, camas e banheiros
   por pessoa, triângulo da cozinha, giro de cadeira de rodas) e lux por cômodo por
   fotometria, cada achado ligado à [norma de origem](docs/STANDARDS.md) e com a correção

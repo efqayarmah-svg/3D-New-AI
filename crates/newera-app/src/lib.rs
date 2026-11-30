@@ -12,6 +12,7 @@ mod camera_control;
 mod cutlist;
 mod dialogs;
 mod ergonomics;
+mod estimate;
 mod files;
 #[cfg(not(target_arch = "wasm32"))]
 mod gpu;
@@ -34,6 +35,7 @@ mod tabs;
 mod theme;
 mod video;
 mod view;
+mod wallpaper;
 
 use std::path::PathBuf;
 

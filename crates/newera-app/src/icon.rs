@@ -49,6 +49,7 @@ pub(crate) const ARROW_COUNTER_CLOCKWISE: &str = "\u{E038}";
 pub(crate) const ARROW_SQUARE_IN: &str = "\u{E5DC}";
 pub(crate) const BATHTUB: &str = "\u{E81E}";
 pub(crate) const BED: &str = "\u{E0CC}";
+pub(crate) const CALCULATOR: &str = "\u{E538}";
 pub(crate) const CAMERA: &str = "\u{E10E}";
 pub(crate) const CARET_DOWN: &str = "\u{E136}";
 pub(crate) const CARET_RIGHT: &str = "\u{E13A}";

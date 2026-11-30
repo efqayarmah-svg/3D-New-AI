@@ -227,6 +227,11 @@ fn run(
         "joinery" => Ok(said(
             server.joinery(Parameters(params(args)?)).map_err(reason)?,
         )),
+        "quantities" => Ok(said(
+            server
+                .quantities(Parameters(params(args)?))
+                .map_err(reason)?,
+        )),
         "cut_list" => Ok(said(
             server
                 .read_cut_list(Parameters(params(args)?))

@@ -52,6 +52,45 @@ pub(super) fn translation(pt: &str) -> Option<&'static str> {
         "Serra" => "Sägeschnitt",
         "Refilo por lado" => "Besäumung je Seite",
         "{}: {}" => "{}: {}",
+        "Instalações" => "Haustechnik",
+        "Quantitativos…" => "Mengenermittlung …",
+        "Papel de parede" => "Tapete",
+        "Nenhuma parede para revestir: marque os cômodos acima." => {
+            "Keine Wände zu bekleben: Räume oben ankreuzen."
+        }
+        "Salvar plano de corte (CSV)" => "Zuschnittplan speichern (CSV)",
+        "Nenhum cômodo neste pavimento." => "Keine Räume in diesem Geschoss.",
+        "Rolo" => "Rolle",
+        "Estampa" => "Muster",
+        "Sem encaixe" => "Ansatzfrei",
+        "Encaixe reto" => "Gerader Ansatz",
+        "Encaixe desencontrado" => "Versetzter Ansatz",
+        "Rapport" => "Rapport",
+        "Sobra para corte" => "Schnittzugabe",
+        "Faixa livre sob o teto" => "Freier Streifen unter der Decke",
+        "Rolos de reserva" => "Reserverollen",
+        "Revestir atrás da marcenaria" => "Hinter Einbaumöbeln tapezieren",
+        "Revestir entre os armários da cozinha" => "Zwischen den Küchenschränken tapezieren",
+        "{} rolo|{} rolos" => "{} Rolle|{} Rollen",
+        "{} m² de parede, {} m² de papel, {}% de perda." => {
+            "{} m² Wand, {} m² Tapete, {} % Verschnitt."
+        }
+        "Sem perda nenhuma seriam {}." => "Ganz ohne Verschnitt wären es {}.",
+        "Parede curva não medida: {} em {}" => "Gekrümmte Wand nicht gemessen: {} in {}",
+        "Cômodo" => "Raum",
+        "Parede" => "Wand",
+        "Faixas" => "Bahnen",
+        "Plano de corte" => "Zuschnittplan",
+        "Rolo {}: {} cm usados" => "Rolle {}: {} cm verbraucht",
+        "da sobra" => "aus einem Rest",
+        "Portas, janelas e marcenaria descontadas; os pedaços acima e abaixo das janelas saem das sobras dos rolos." => {
+            "Türen, Fenster und Einbaumöbel sind abgezogen; die Stücke über und unter den Fenstern kommen aus den Rollenresten."
+        }
+        "Plano de corte salvo em {}" => "Zuschnittplan gespeichert unter {}",
+        "Parede norte" => "Nordwand",
+        "Parede leste" => "Ostwand",
+        "Parede sul" => "Südwand",
+        "Parede oeste" => "Westwand",
         "{} peça|{} peças" => "{} Teil|{} Teile",
         "{} chapa|{} chapas" => "{} Platte|{} Platten",
         "Maior que a chapa, prever emenda ou chapa maior: {}" => {

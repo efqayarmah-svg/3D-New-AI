@@ -820,6 +820,35 @@ pub(crate) fn schema(name: &str) -> Option<Value> {
             &["rows"],
         ),
         "cut_list" => shape(&cut_list_fields(), &["rows", "hardware", "sources"]),
+        "quantities" => shape(
+            &[
+                ("what", text("What was counted: wallpaper")),
+                ("roll", list("Roll [width, length] cm")),
+                ("rolls", int("Rolls to buy, the spare included")),
+                ("rolls_at_least", int("Rolls if no centimetre were lost")),
+                ("m2", num("Wall papered, m²")),
+                ("paper_m2", num("Paper bought, m²")),
+                ("waste", num("Share of the paper thrown away, 0-1")),
+                ("strips", int("Strips hung")),
+                ("faces", list("[room, wall, cm, m², strips]")),
+                (
+                    "hidden",
+                    list("Not papered: [wall, id, door|window|built_in, x0, x1, z0, z1 cm]"),
+                ),
+                (
+                    "left_out",
+                    list("Wet or outdoor rooms not counted: [room, name]"),
+                ),
+                ("skipped", list("Not measured: [room, wall, why]")),
+                (
+                    "cuts",
+                    list(
+                        "cuts=true: [roll, at cm, length cm, face (index in faces), wall, strip x cm, z0, z1, offcut]",
+                    ),
+                ),
+            ],
+            &["what", "roll", "rolls", "m2", "faces"],
+        ),
         // A plan answers an `ok` line; a cut list, its rows as written.
         "export" => {
             let mut fields = ok_fields();
@@ -1340,6 +1369,7 @@ mod tests {
             ("disciplines", json!({})),
             ("layout", json!({})),
             ("ergonomics", json!({})),
+            ("quantities", json!({"cuts": true})),
             ("electrical", json!({})),
             ("plumbing", json!({})),
             ("lighting", json!({})),

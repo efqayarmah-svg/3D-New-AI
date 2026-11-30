@@ -4846,6 +4846,143 @@
     },
     "title": "Check the plumbing project"
   },
+  "quantities": {
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Count wallpaper"
+    },
+    "description": "Material estimate: how much wallpaper to buy for rooms, and how to cut it: strips one roll wide from each corner, cut to the wall's height (sloping ceilings too) plus trim, short pieces above and below doors and windows, none behind built-in joinery or on the kitchen splashback, the pattern matched (repeat, straight or half-drop) and the short pieces cut from offcuts. Reply rolls, rolls_at_least (no waste), m² of wall and of paper, waste, faces [[room,wall,cm,m²,strips]], hidden [[wall,id,door|window|built_in,x0,x1,z0,z1 cm]], with cuts=true cuts [[roll,at,cm,face,wall,strip x,z0,z1,offcut]]. cut_list: joinery boards.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "behind_built_ins": {
+          "description": "Paper behind built-in joinery and fitted cabinets too (default false)",
+          "type": "boolean"
+        },
+        "below_ceiling": {
+          "description": "Left bare under the ceiling cm: cornice, stretch-ceiling profile",
+          "type": "number"
+        },
+        "cuts": {
+          "description": "Also give every piece: which roll, where on it, which strip",
+          "type": "boolean"
+        },
+        "drop": {
+          "description": "Pattern shift from one strip to the next cm: 0 straight match, half the repeat for a half-drop",
+          "type": "number"
+        },
+        "from": {
+          "description": "Paper from this height up cm, above a dado (default the floor)",
+          "type": "number"
+        },
+        "repeat": {
+          "description": "Pattern repeat cm; 0 or none for a paper with no pattern to match",
+          "type": "number"
+        },
+        "roll": {
+          "description": "Roll [width, length] cm (default where the home is: 52×1000 in Brazil, else 53×1005)",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "rooms": {
+          "description": "Room ids, counted with one paper so offcuts serve every room (default: the current storey's rooms but wet and outdoor ones)",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "spare": {
+          "description": "Rolls added beyond the cut (default 0)",
+          "type": "integer"
+        },
+        "splashback": {
+          "description": "Paper the splashback between base and wall cabinets too (default false)",
+          "type": "boolean"
+        },
+        "to": {
+          "description": "Paper up to this height cm (default the ceiling)",
+          "type": "number"
+        },
+        "trim": {
+          "description": "Allowance cut at the top and at the bottom of every piece cm (default 5)",
+          "type": "number"
+        },
+        "walls": {
+          "description": "Only these walls of the rooms (an accent wall in another paper)",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "what": {
+          "description": "What to count (default wallpaper)",
+          "enum": [
+            "wallpaper"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "quantities",
+    "outputSchema": {
+      "properties": {
+        "cuts": {
+          "type": "array"
+        },
+        "faces": {
+          "type": "array"
+        },
+        "hidden": {
+          "type": "array"
+        },
+        "left_out": {
+          "type": "array"
+        },
+        "m2": {
+          "type": "number"
+        },
+        "paper_m2": {
+          "type": "number"
+        },
+        "roll": {
+          "type": "array"
+        },
+        "rolls": {
+          "type": "integer"
+        },
+        "rolls_at_least": {
+          "type": "integer"
+        },
+        "skipped": {
+          "type": "array"
+        },
+        "strips": {
+          "type": "integer"
+        },
+        "waste": {
+          "type": "number"
+        },
+        "what": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "what",
+        "roll",
+        "rolls",
+        "m2",
+        "faces"
+      ],
+      "type": "object"
+    },
+    "title": "Count wallpaper"
+  },
   "render_3d": {
     "annotations": {
       "openWorldHint": false,

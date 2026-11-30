@@ -511,6 +511,100 @@ fn progress_window() {
     hold.store(false, Ordering::Relaxed);
 }
 
+/// The wallpaper count of a bedroom with a door, a window and a wardrobe
+/// against the wall, the cutting plan open.
+#[test]
+#[ignore = "visual review; needs a GPU"]
+fn wallpaper() {
+    let p = Point2::new;
+    let mut home = newera_core::Home::new("Apartamento");
+    let outline = [p(0.0, 0.0), p(800.0, 0.0), p(800.0, 600.0), p(0.0, 600.0)];
+    for (a, b) in outline.iter().zip(outline.iter().cycle().skip(1)) {
+        let id = home.new_wall_id();
+        home.walls.push(Wall {
+            thickness: 20.0,
+            ..Wall::new(id, *a, *b)
+        });
+    }
+    let id = home.new_wall_id();
+    home.walls.push(Wall {
+        thickness: 12.0,
+        ..Wall::new(id, p(450.0, 0.0), p(450.0, 600.0))
+    });
+    for (name, x0, x1) in [("Sala", 0.0, 450.0), ("Quarto", 450.0, 800.0)] {
+        let id = home.new_room_id();
+        home.rooms.push(newera_core::Room::new(
+            id,
+            name,
+            vec![p(x0, 0.0), p(x1, 0.0), p(x1, 600.0), p(x0, 600.0)],
+        ));
+    }
+    let id = home.new_room_id();
+    home.rooms.push(newera_core::Room::new(
+        id,
+        "Banheiro",
+        vec![
+            p(820.0, 0.0),
+            p(1000.0, 0.0),
+            p(1000.0, 200.0),
+            p(820.0, 200.0),
+        ],
+    ));
+    let put = |home: &mut newera_core::Home,
+               catalog: &str,
+               at: (f64, f64),
+               angle: f64,
+               wall: Option<(usize, f64)>| {
+        let item = newera_catalog::find(catalog).expect("catalog id");
+        let mut piece = item.instantiate(home.new_furniture_id(), p(at.0, at.1));
+        piece.angle = angle;
+        if let Some((index, along)) = wall {
+            newera_core::align_to_wall(&mut piece, &home.walls[index], along);
+        }
+        home.furniture.push(piece);
+    };
+    put(&mut home, "door", (0.0, 0.0), 0.0, Some((2, 700.0)));
+    put(&mut home, "door", (0.0, 0.0), 0.0, Some((4, 450.0)));
+    put(&mut home, "window", (0.0, 0.0), 0.0, Some((0, 220.0)));
+    put(&mut home, "window", (0.0, 0.0), 0.0, Some((0, 630.0)));
+    put(&mut home, "bed-double", (625.0, 124.0), 0.0, None);
+    put(&mut home, "wardrobe", (625.0, 555.0), 180.0, None);
+    let document = SharedDocument::new(Document::new(home));
+    render("wallpaper", document, |app| {
+        crate::estimate::open(app, crate::estimate::Tab::Wallpaper);
+        let tab = &mut app.estimate.as_mut().unwrap().wallpaper;
+        tab.pattern = crate::wallpaper::Match::HalfDrop;
+        tab.repeat = 64.0;
+    });
+}
+
+/// The installations tab of the same window, on a plan with electrical
+/// points.
+#[test]
+#[ignore = "visual review; needs a GPU"]
+fn quantities_installations() {
+    let mut doc = Document::default();
+    house(&mut doc, 600.0);
+    for (catalog, at) in [
+        ("outlet-low", (100.0, 10.0)),
+        ("outlet-mid", (300.0, 10.0)),
+        ("switch", (550.0, 250.0)),
+        ("light-ceiling", (300.0, 250.0)),
+    ] {
+        let item = newera_catalog::find(catalog).expect("catalog id");
+        let mut piece = item.instantiate(doc.new_furniture_id(), Point2::new(at.0, at.1));
+        piece.discipline = Some(newera_core::Discipline::Electrical);
+        doc.execute(Command::insert(piece)).unwrap();
+    }
+    render(
+        "quantities-installations",
+        SharedDocument::new(doc),
+        |app| {
+            crate::estimate::open(app, crate::estimate::Tab::Installations);
+        },
+    );
+}
+
 /// The Preferências window over a small house, in the day theme.
 #[test]
 #[ignore = "visual review; needs a GPU"]

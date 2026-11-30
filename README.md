@@ -219,6 +219,11 @@ image below came out of the editor. **[See how it was built →](docs/SHOWCASE.m
   countertops with exact sink and cooktop cutouts, plaster coves with LED and modular
   sofas. `cabinet_run` fills a wall with even modules around doors, windows and corners;
   `cut_list` exports the boards as CSV or DXF/SVG sheets.
+- **What to buy, in one place.** `quantities` (and *Plan → Quantities…*, one window for
+  every count: wallpaper, the joinery's cut list, the electrical and plumbing points) counts
+  the wallpaper rolls a room takes: strips cut to each wall's height, short pieces over
+  doors and windows taken from the offcuts, the pattern repeat matched (straight or
+  half-drop), nothing behind built-in joinery, and the cutting plan roll by roll as CSV.
 - **Checked against the people who live there.** An ergonomics review (circulation, beds
   and bathrooms per person, the kitchen triangle, wheelchair turning space) and lux per
   room by photometry, each finding tied to its [source](docs/STANDARDS.md) and with the
@@ -261,6 +266,7 @@ run it without asking, and asks before each change.
 | `embed` | Set a sink or cooktop into a countertop (exact cutout) or an oven into a cabinet niche |
 | `fit_roof` | Walls, glass and panels take the shape of the roof above and keep following it |
 | `cut_list` | Boards, edge banding and hardware of the joinery, as CSV or DXF/SVG sheets |
+| `quantities` | Wallpaper rolls for rooms: strips, pieces over doors and windows from offcuts, pattern match, the cutting plan |
 | `layout` | Overlaps, pieces in walls, blocked doors, pieces outside rooms, areas against references |
 | `ergonomics` | Review for the people living there: circulation, occupancy, kitchen, doors, ceiling heights, windows, wheelchair use |
 | `lighting` / `edit_lighting` | Lux per room by photometry against NBR ISO/CIE 8995-1; place the fixtures a room needs |

@@ -14,6 +14,20 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Wallpaper quantities: the new `quantities` tool and the "Papel de parede" tab of
+  "Quantitativos…" in the editor (Planta menu) count the rolls the rooms take and say how to
+  cut them. Each wall face the room sees is measured corner to corner, whether the room was
+  drawn on the walls' centerlines or on their faces, with its ceiling height (sloping ceilings
+  too); strips one roll wide are cut to that height plus a trim allowance, and a strip lying
+  wholly over a window or a door becomes the short pieces above and below it. Built-in joinery and fitted
+  cabinets hide the wall behind them, and the splashback between base and wall cabinets is
+  left bare, unless asked. A pattern is matched straight or half-drop: every piece starts on
+  the roll where the pattern is at its phase on the wall, and the pieces are cut longest
+  first, each from the stretch of paper that loses least, so the short ones come from the
+  offcuts. The reply gives the rolls, the least they could be with no waste, m² of wall and of
+  paper, and with `cuts` every piece's roll and place; the editor saves the cutting plan as
+  CSV. Bathrooms, laundries, balconies and outdoor rooms are left out unless named. The
+  usual roll is 0.52 × 10 m in Brazil and 0.53 × 10.05 m elsewhere.
 - The editor speaks Russian: pick "Русский" in Ajuda › Idioma / Language, or let it follow a
   `ru_*` system locale (`NEWERA_LANG=ru`). Every label and the catalog are translated, and counts
   agree with their number as in Ukrainian: "1 стена", "3 стены", "5 стен".
@@ -24,6 +38,14 @@ All notable changes to this project are documented here. The format follows
 - GitHub Sponsors: a Sponsor button on the repository (`.github/FUNDING.yml`), sponsor badges
   and a Sponsors section in both READMEs, and GitHub Sponsors next to Buy Me a Coffee on the
   support page.
+
+### Changed
+
+- "Quantitativos…" (Planta menu) is one window for every count of what to buy, a tab each:
+  "Papel de parede", "Marcenaria" (the cut list, as "Lista de corte…" had it) and
+  "Instalações" (the electrical and plumbing points and line lengths the "Quantitativos"
+  button of the projects bar showed in a dialog). "Lista de corte…" and that button open it
+  on their tab.
 
 ## [3.4.1] - 2026-11-26
 

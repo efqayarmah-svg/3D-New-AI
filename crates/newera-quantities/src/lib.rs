@@ -1,0 +1,23 @@
+//! Material quantities read from the drawing.
+//!
+//! Nothing here changes the home. A count reads the rooms, their walls and
+//! what stands in and against them, and says how much to buy and how to cut
+//! it, with every figure traceable to the face, the strip and the roll it
+//! came from — so that a count can be checked against a tape measure, and
+//! argued with.
+
+// Strip and roll counts are tiny; cm fit in any float.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss
+)]
+
+pub mod faces;
+pub mod wallpaper;
+
+pub use faces::{Face, Hole, HoleKind, Skipped, bearing, is_built_in, room_faces};
+pub use wallpaper::{
+    Estimate, EstimateError, Piece, Strip, Wallpaper, cut_plan_csv, estimate, estimate_faces,
+    usually_papered,
+};
