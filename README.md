@@ -219,6 +219,24 @@ image below came out of the editor. **[See how it was built →](docs/SHOWCASE.m
   countertops with exact sink and cooktop cutouts, plaster coves with LED and modular
   sofas. `cabinet_run` fills a wall with even modules around doors, windows and corners;
   `cut_list` exports the boards as CSV or DXF/SVG sheets.
+- **What to buy, in one place.** `quantities` (and *Plan → Quantities…*, one window for
+  every count: wallpaper, the joinery's cut list, the electrical and plumbing points) counts
+  the wallpaper rolls a room takes: strips cut to each wall's height, short pieces over
+  doors and windows taken from the offcuts, the pattern repeat matched (straight or
+  half-drop), nothing behind built-in joinery, and the cutting plan roll by roll as CSV;
+  stretch ceilings: film panels in one direction a room, the one that takes the fewest
+  panels, profile bars, corners, a platform for every light and the height the ceiling ends
+  at; and tiles: floors and walls laid straight,
+  running or diagonal from the start that saves most, cuts from offcuts, adhesive, grout,
+  spacers and the waterproofing of wet rooms; and skirting: boards round the walls, stopping
+  at door casings and fixed units, round the reveal of a doorway with no door, the joints
+  behind furniture, with the corners, connectors and end caps of a fitted system or the
+  mitres and adhesive of a glued one; and door trim: the casings on each side of every door
+  and the jamb extensions where the wall is deeper than the frame; and curtains and blinds:
+  the rod past each window (never past the wall), the curtain and sheer fabric by fullness and
+  fabric width, heading tape, hooks, and a blind to the opening; and paint: walls to the
+  ceiling less doors, windows and built-ins, the window reveals, ceilings on the slope, coats,
+  primer and the mix of cans that leaves least over.
 - **Checked against the people who live there.** An ergonomics review (circulation, beds
   and bathrooms per person, the kitchen triangle, wheelchair turning space) and lux per
   room by photometry, each finding tied to its [source](docs/STANDARDS.md) and with the
@@ -261,6 +279,7 @@ run it without asking, and asks before each change.
 | `embed` | Set a sink or cooktop into a countertop (exact cutout) or an oven into a cabinet niche |
 | `fit_roof` | Walls, glass and panels take the shape of the roof above and keep following it |
 | `cut_list` | Boards, edge banding and hardware of the joinery, as CSV or DXF/SVG sheets |
+| `quantities` | Wallpaper rolls (strips, pieces over doors and windows from offcuts, pattern match) stretch ceilings (film panels, seams, profile bars, light platforms) tiles (whole and cut, adhesive, grout, waterproofing) skirting (boards, corners, joints, end caps) door trim (casings, jamb extensions) curtains (rods, fabric, blinds) and paint (walls, ceilings, primer, cans) for rooms |
 | `layout` | Overlaps, pieces in walls, blocked doors, pieces outside rooms, areas against references |
 | `ergonomics` | Review for the people living there: circulation, occupancy, kitchen, doors, ceiling heights, windows, wheelchair use |
 | `lighting` / `edit_lighting` | Lux per room by photometry against NBR ISO/CIE 8995-1; place the fixtures a room needs |
